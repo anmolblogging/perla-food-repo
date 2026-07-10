@@ -29,6 +29,15 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Image credits
+
+- `public/hero-organic.png` — derived (background removed, edge cleaned) from
+  ["Fresh vegetables"](https://commons.wikimedia.org/wiki/File:Fresh_vegetables.png)
+  by Tiia Monto, licensed **CC BY-SA 4.0**. Attribution and share-alike are
+  required if you keep this image. Replace it with your own hero cut-out to
+  drop the obligation — the code reads `HERO_IMAGE_SRC` in
+  `components/Hero.tsx`.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.

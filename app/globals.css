@@ -24,3 +24,68 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+/* ===== DNFI Factory sections (ported from the standalone design) ===== */
+::selection { background: #C9A227; color: #2A1712; }
+@keyframes dnfi-drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes dnfi-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@keyframes dnfi-panel-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes dnfi-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes dnfi-glow-pulse { 0%, 100% { opacity: 0.5; transform: scale(0.94); } 50% { opacity: 0.9; transform: scale(1.04); } }
+@keyframes dnfi-flow-dot { 0% { left: -2%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+@keyframes dnfi-flow-dot-v { 0% { top: -4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+a.dnfi-link { color: #6E1F30; }
+a.dnfi-link:hover { color: #C9A227; }
+
+/* ============================================================
+   Hero motion — entrance choreography, idle float, cursor
+   parallax, and pulses. All keyed behind prefers-reduced-motion
+   so users who opt out get the final, static composition.
+   ============================================================ */
+@media (prefers-reduced-motion: no-preference) {
+  .hero-a-up    { opacity: 0; animation: heroUp 0.85s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .hero-a-in    { opacity: 0; animation: heroIn 1s ease both; }
+  .hero-a-pop   { opacity: 0; animation: heroPop 1.15s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .hero-a-left  { opacity: 0; animation: heroLeft 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+  .hero-a-right { opacity: 0; animation: heroRight 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
+
+  .hero-float { animation: heroFloat 6.5s ease-in-out infinite; }
+  .hero-dot   { animation: heroDot 2.6s ease-in-out infinite; }
+  .hero-glow  { animation: heroGlow 7s ease-in-out infinite; }
+}
+
+/* Parallax layers read --mx / --my (set on the hero root by JS). */
+.hero-parallax { will-change: transform; transition: transform 0.15s ease-out; }
+
+@keyframes heroUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes heroPop {
+  from { opacity: 0; transform: translateY(34px) scale(0.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroLeft {
+  from { opacity: 0; transform: translateX(-52px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroRight {
+  from { opacity: 0; transform: translateX(52px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes heroFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-16px); }
+}
+@keyframes heroDot {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
+  50%      { box-shadow: 0 0 0 7px rgba(255, 255, 255, 0); }
+}
+@keyframes heroGlow {
+  0%, 100% { opacity: 0.10; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 0.20; transform: translate(-50%, -50%) scale(1.07); }
+}
