@@ -82,8 +82,9 @@ export function ScrollReveal({ children, delay = 0, style, className }: ScrollRe
 
   const revealStyle: CSSProperties = {
     opacity: revealed ? 1 : 0,
-    transform: revealed ? "translateY(0)" : "translateY(28px)",
-    transition: `opacity 0.7s ease ${delay}s, transform 0.7s ease ${delay}s`,
+    transform: revealed ? "scale(1) translateY(0)" : "scale(0.85) translateY(50px)",
+    filter: revealed ? "blur(0px)" : "blur(4px)",
+    transition: `opacity 0.95s ease ${delay}s, transform 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) ${delay}s, filter 0.95s ease ${delay}s`,
     ...style,
   };
 

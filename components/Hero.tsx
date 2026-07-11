@@ -7,9 +7,9 @@ import { Phone, ArrowRight, Play } from "lucide-react";
 
 
 const HERO_IMAGE_SRC = "/hero-meat.png"; // Natuarl ham + charcuterie cut-out (transparent PNG)
-const GREEN = "#6E1F30"; // panel — DNFI maroon
-const GREEN_DARK = "#4A1420"; // thumbnail card backing — darker maroon
-const YELLOW = "#C9A227"; // accent — DNFI gold
+const GREEN = "#0F3C6D"; // panel — Brand blue
+const GREEN_DARK = "#0A294A"; // thumbnail card backing — darker navy
+const YELLOW = "#FFBA00"; // accent — Brand yellow
 const INK = "#2A1712"; // dark ink text
 const CREAM = "#F4EBDC"; // frame + base, matches the site background
 const DISPLAY = "'Poppins', ui-sans-serif, system-ui, sans-serif";
@@ -280,11 +280,12 @@ export default function HeroSection() {
         <div className="relative w-full px-4 py-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6 gap-1.5">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <div className="flex h-7 w-7 items-center justify-center rounded-full border border-gray-800 flex-shrink-0">
-                <span className="text-[10px] font-bold text-gray-800">N</span>
-              </div>
-              <span className="text-xs font-semibold tracking-widest text-gray-800 truncate">NATURE</span>
+            <div className="flex items-center min-w-0">
+              <img
+                src="https://perla-food.com/wp-content/uploads/2025/09/Logo-scaled-e1757521826407-768x448.webp"
+                alt="Perla Food Logo"
+                className="h-8 w-auto object-contain"
+              />
             </div>
             <div className="flex items-center gap-1 flex-shrink-0">
               <a
@@ -306,11 +307,11 @@ export default function HeroSection() {
 
 
           {/* Hero Content */}
-          <div className="relative bg-[#6E1F30] rounded-2xl overflow-hidden p-6 mb-4">
+          <div className="relative bg-[#0F3C6D] rounded-2xl overflow-hidden p-6 mb-4">
             {/* Main Text */}
             <div className="mb-6">
               <h1 className="text-4xl font-black text-white mb-2">Eat</h1>
-              <h1 className="text-4xl font-black text-[#C9A227] mb-6">Better.</h1>
+              <h1 className="text-4xl font-black text-[#FFBA00] mb-6">Better.</h1>
 
               {/* Subtext */}
               <p className="text-sm font-medium text-white/90 mb-4">
@@ -320,7 +321,7 @@ export default function HeroSection() {
               {/* CTA Button */}
               <a
                 href="#get-started"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#6E1F30] hover:bg-[#C9A227] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F3C6D] hover:bg-[#FFBA00] transition-colors"
               >
                 GET STARTED
                 <ArrowRight className="h-3 w-3" />
@@ -342,7 +343,7 @@ export default function HeroSection() {
             <div className="space-y-3">
               {/* Left Stat */}
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#4A1420] flex-shrink-0">
+                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] flex-shrink-0">
                   <Image
                     src={HERO_IMAGE_SRC}
                     alt=""
@@ -362,7 +363,7 @@ export default function HeroSection() {
                   <p className="text-xs font-bold text-white">Farm to</p>
                   <p className="text-xs font-bold text-white">Table</p>
                 </div>
-                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#4A1420] flex-shrink-0">
+                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] flex-shrink-0">
                   <Image
                     src={HERO_IMAGE_SRC}
                     alt=""
@@ -381,13 +382,13 @@ export default function HeroSection() {
               <div className="flex items-center gap-2 mb-3">
                 <a
                   href="tel:+1234567890"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#C9A227] text-[#6E1F30]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFBA00] text-[#0F3C6D]"
                 >
                   <Phone className="h-4 w-4" />
                 </a>
                 <a
                   href="#"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-gray-300 text-[#6E1F30]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-gray-300 text-[#0F3C6D]"
                 >
                   <LinkedInIcon className="h-4 w-4" />
                 </a>
@@ -402,9 +403,9 @@ export default function HeroSection() {
               <div>
                 <a
                   href="#watch"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#C9A227] px-3 py-1.5 text-xs font-bold text-[#6E1F30]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FFBA00] px-3 py-1.5 text-xs font-bold text-[#0F3C6D]"
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#6E1F30]">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0F3C6D]">
                     <Play className="ml-0.5 h-2 w-2 fill-white text-white" />
                   </span>
                   WATCH VIDEO
@@ -412,7 +413,7 @@ export default function HeroSection() {
               </div>
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-xl font-black text-[#6E1F30]">{count}M</span>
+                  <span className="text-xl font-black text-[#0F3C6D]">{count}M</span>
                   <span className="text-xs font-medium text-gray-600">
                     Healthy<br />meals
                   </span>
@@ -423,7 +424,7 @@ export default function HeroSection() {
             {/* Nutrition Link */}
             <a
               href="#nutrition"
-              className="block text-center text-xs font-bold text-[#6E1F30] underline underline-offset-2"
+              className="block text-center text-xs font-bold text-[#0F3C6D] underline underline-offset-2"
             >
               EXPLORE NUTRITION
             </a>
@@ -692,6 +693,31 @@ export default function HeroSection() {
                               opacity: settled ? 0 : assemble ? 1 : 0,
                               transition: settled
                                 ? "opacity 0.5s ease"
+                                : `transform 0.95s cubic-bezier(.2,.75,.25,1) ${delay}s, opacity 0.45s ease ${delay}s`,
+                            }}
+                          />
+                        );
+                      })}
+
+                      {/* Flying golden outlines — each following its primal slice on startup */}
+                      {MEAT_PIECES.map((p, i) => {
+                        const delay = i * 0.09;
+                        return (
+                          <polygon
+                            key={`outline-${p.id}`}
+                            points={p.points}
+                            fill="rgba(255, 186, 0, 0.14)"
+                            stroke="#FFBA00"
+                            strokeWidth={3}
+                            style={{
+                              transformBox: "view-box",
+                              transformOrigin: `${MEAT_VIEWBOX_W / 2}px ${MEAT_VIEWBOX_H / 2}px`,
+                              transform: assemble
+                                ? "none"
+                                : `translate(${p.from.x}px, ${p.from.y}px) rotate(${p.from.r}deg)`,
+                              opacity: settled ? 0 : assemble ? 0.8 : 0,
+                              transition: settled
+                                ? "opacity 0.6s ease"
                                 : `transform 0.95s cubic-bezier(.2,.75,.25,1) ${delay}s, opacity 0.45s ease ${delay}s`,
                             }}
                           />

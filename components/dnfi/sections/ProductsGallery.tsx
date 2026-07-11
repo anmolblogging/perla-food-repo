@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { css } from "../util";
 import { categoriesData } from "../data";
 
 export default function ProductsGallery() {
@@ -21,36 +20,60 @@ export default function ProductsGallery() {
   }, []);
 
   return (
-    <div id="products" style={css("padding: 140px 0 120px 0; background: #EFE3CF; overflow: hidden;")}>
-      <div style={css("max-width: 1180px; margin: 0 auto 56px auto; padding: 0 48px; display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; flex-wrap: wrap;")}>
+    <section id="products" className="w-full bg-[#EFE5D2] py-24 md:py-32 overflow-hidden font-sans">
+      <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
         <div>
-          <div style={css("font-size: 12.5px; letter-spacing: 0.2em; font-weight: 700; color: #6E1F30; margin-bottom: 18px;")}>OUR PRODUCTS · منتجاتنا</div>
-          <h2 style={css("font-family: 'Domine', serif; font-weight: 700; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.14; margin: 0; color: #2A1712; max-width: 560px;")}>
+          <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#0F3C6D] block mb-3 uppercase">
+            OUR PRODUCTS · منتجاتنا
+          </span>
+          <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#2A1712] tracking-tight leading-[1.1] max-w-xl">
             A full range, made for the everyday table.
           </h2>
         </div>
-        <div style={css("font-size: 14px; color: #7A6A5F; max-width: 340px;")}>Scroll to browse the range — from crispy bites to ready-to-cook classics, every product built on the same Natuarl standard.</div>
+        <p className="text-sm md:text-base text-[#5A453C]/80 max-w-xs">
+          Scroll to browse the range—from crispy bites to ready-to-cook classics, every product built on the same Zabiha standards.
+        </p>
       </div>
 
-      <div ref={productsScrollRef} style={css("display: flex; gap: 26px; overflow-x: auto; padding: 0 48px 40px 48px; scroll-snap-type: x proximity;")}>
+      <div ref={productsScrollRef} className="flex gap-6 overflow-x-auto pb-10 px-6 max-w-7xl mx-auto snap-x scrollbar-none">
         {categoriesData.map((p) => (
-          <div key={p.id} style={css("scroll-snap-align: start; flex: 0 0 320px; background: #F8F1E4; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 40px -24px rgba(42,23,18,0.25);")}>
-            <div style={{ aspectRatio: "1/1", background: p.stripe, display: "flex", alignItems: "center", justifyContent: "center", color: "#6E1F30", fontFamily: "'Courier New', monospace", fontSize: "11px", textAlign: "center", padding: "16px" }}>
-              [ PRODUCT SHOT ]<br />{p.label}
+          <div key={p.id} className="snap-start shrink-0 w-80 bg-white/60 backdrop-blur-md border border-[#2A1712]/5 rounded-3xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
+            {/* Styled preview card top with brand gradient */}
+            <div className="aspect-square bg-gradient-to-br from-[#0F3C6D] to-[#0A294A] flex flex-col justify-between p-6 text-white relative">
+              <span className="text-[9px] font-mono tracking-widest text-[#FFBA00] uppercase block">
+                ✦ product-preview
+              </span>
+              <div className="text-center my-auto">
+                <span className="text-3xl text-[#FFBA00] block mb-2">✦</span>
+                <h4 className="font-serif text-xl font-normal text-white">
+                  {p.label}
+                </h4>
+              </div>
+              <span className="text-[9px] text-white/40 uppercase font-semibold">
+                dnfi-natural-standard
+              </span>
             </div>
-            <div style={css("padding: 24px;")}>
-              <div style={css("font-family: 'Domine', serif; font-weight: 700; font-size: 19px; color: #2A1712; margin-bottom: 8px;")}>{p.label}</div>
-              <div style={css("font-size: 13.5px; color: #7A6A5F; line-height: 1.55;")}>{p.blurb}</div>
+            
+            <div className="p-6">
+              <h4 className="font-serif text-lg text-[#2A1712] font-normal mb-2">
+                {p.label}
+              </h4>
+              <p className="text-xs md:text-sm text-[#5A453C]/80 leading-relaxed">
+                {p.blurb}
+              </p>
             </div>
           </div>
         ))}
       </div>
 
-      <div style={css("max-width: 1180px; margin: 0 auto; padding: 0 48px;")}>
-        <div style={css("height: 3px; background: rgba(110,31,48,0.12); border-radius: 2px; overflow: hidden;")}>
-          <div style={{ width: `${Math.max(8, productsScrollPct * 100)}%`, transition: "width 0.1s linear", height: "100%", background: "#6E1F30", borderRadius: "2px" }} />
+      <div className="max-w-7xl mx-auto px-6 mt-8">
+        <div className="h-1 bg-[#2A1712]/10 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#FFBA00] rounded-full transition-all duration-100 ease-out"
+            style={{ width: `${Math.max(10, productsScrollPct * 100)}%` }}
+          />
         </div>
       </div>
-    </div>
+    </section>
   );
 }

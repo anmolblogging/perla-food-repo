@@ -51,19 +51,16 @@ export default function Nav() {
       }}
     >
       <div className="relative mx-auto flex items-center justify-between gap-4 px-[clamp(20px,3vw,48px)] py-[18px]">
-        {/* ---------- Logo (circular mark + wordmark) ---------- */}
         <a
           href="#top"
-          className="flex shrink-0 items-center gap-3 no-underline"
-          style={{ color: fg, transition: "color 0.5s ease" }}
+          className="flex shrink-0 items-center no-underline"
+          style={{ transition: "opacity 0.3s ease" }}
         >
-          <span
-            className="relative flex h-9 w-9 items-center justify-center rounded-full"
-            style={{ border: `1.5px solid ${fg}`, transition: "border-color 0.5s ease" }}
-          >
-            <span className="h-2 w-2 rounded-full" style={{ background: fg, transition: "background-color 0.5s ease" }} />
-          </span>
-          <span className="text-[15px] font-bold tracking-[0.14em]">DNFI FACTORY</span>
+          <img
+            src="https://perla-food.com/wp-content/uploads/2025/09/Logo-scaled-e1757521826407-768x448.webp"
+            alt="Perla Food Logo"
+            className="h-10 md:h-12 w-auto object-contain"
+          />
         </a>
 
         {/* ---------- Centered links ---------- */}

@@ -1,16 +1,24 @@
 "use client";
 
-import { css, ScrollReveal } from "../util";
+import { ScrollReveal } from "../util";
 import { badgesData } from "../data";
 
 export default function BadgeStrip() {
   return (
-    <div style={css("background: #6E1F30; padding: 64px 48px;")}>
-      <div style={css("max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;")}>
+    <div className="bg-[#0F3C6D] py-16 px-8 border-b border-white/5">
+      <div className="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8">
         {badgesData.map((b, i) => (
-          <ScrollReveal key={b.id} delay={i * 0.08} style={css("text-align: center; border-right: 1px solid rgba(244,235,220,0.18);")}>
-            <div style={css("font-family: 'Domine', serif; font-weight: 700; font-size: 30px; color: #F4EBDC; margin-bottom: 8px;")}>{b.value}</div>
-            <div style={css("font-size: 11.5px; letter-spacing: 0.1em; font-weight: 700; color: #E0A8A8; text-transform: uppercase;")}>{b.label}</div>
+          <ScrollReveal
+            key={b.id}
+            delay={i * 0.08}
+            className="text-center md:border-r border-white/10 last:border-0"
+          >
+            <div className="font-serif font-normal text-3xl md:text-4xl text-white mb-2">
+              {b.value}
+            </div>
+            <div className="text-[10px] md:text-xs font-bold tracking-widest text-[#FFBA00] uppercase">
+              {b.label}
+            </div>
           </ScrollReveal>
         ))}
       </div>
