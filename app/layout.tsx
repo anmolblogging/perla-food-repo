@@ -37,7 +37,7 @@ export default function RootLayout({
           crossOrigin="anonymous"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Manrope:wght@400..800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Manrope:wght@400..800&family=Poppins:wght@500;600;700;800;900&display=swap"
           rel="stylesheet"
         />
       </head>

@@ -38,10 +38,61 @@ a.dnfi-link { color: #6E1F30; }
 a.dnfi-link:hover { color: #C9A227; }
 
 /* ============================================================
-   Hero motion — entrance choreography, idle float, cursor
-   parallax, and pulses. All keyed behind prefers-reduced-motion
-   so users who opt out get the final, static composition.
+   Hero motion — entrance choreography, per-letter reveals, gold
+   shimmer, connector draw + traveling light, floating particles,
+   idle float / breathing / conic glow, cursor parallax, count-up
+   and pulses. All keyed behind prefers-reduced-motion so users who
+   opt out get the final, static composition.
    ============================================================ */
+
+/* The gold "Better." letters: solid DNFI gold (reliable) with a soft
+   glow that gently pulses for life. */
+.hero-better { color: #C9A227; }
+
+/* Per-letter wrappers: inline-block so they can be transformed. */
+.hero-letter { display: inline-block; will-change: transform; }
+.hero-letter[data-space="1"] { width: 0.28em; }
+
+/* Connector line: drawn from nothing along its axis. */
+.hero-line { transform-origin: var(--line-origin, left) center; }
+
+/* Traveling light dot that runs along a connector. */
+.hero-flow { will-change: left; }
+
+/* Parallax layers read --mx / --my (set on the hero root by JS). */
+.hero-parallax { will-change: transform; transition: transform 0.15s ease-out; }
+
+/* Nav link: animated underline that grows from the centre on hover. */
+.hero-navlink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -6px;
+  height: 1.5px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.28s ease;
+}
+.hero-navlink:hover::after { transform: scaleX(1); }
+
+/* Button sheen sweep. */
+.hero-sheen { position: relative; overflow: hidden; }
+.hero-sheen > * { position: relative; z-index: 1; }
+.hero-sheen::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 45%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,0.55), transparent);
+  transform: skewX(-18deg);
+  z-index: 2;
+  pointer-events: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-a-up    { opacity: 0; animation: heroUp 0.85s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
   .hero-a-in    { opacity: 0; animation: heroIn 1s ease both; }
@@ -49,37 +100,59 @@ a.dnfi-link:hover { color: #C9A227; }
   .hero-a-left  { opacity: 0; animation: heroLeft 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
   .hero-a-right { opacity: 0; animation: heroRight 0.95s cubic-bezier(0.22, 0.7, 0.2, 1) both; }
 
-  .hero-float { animation: heroFloat 6.5s ease-in-out infinite; }
-  .hero-dot   { animation: heroDot 2.6s ease-in-out infinite; }
-  .hero-glow  { animation: heroGlow 7s ease-in-out infinite; }
+  /* Per-letter rise: staggered by --i (index) plus a base --d delay. */
+  .hero-letter {
+    opacity: 0;
+    animation: heroLetter 0.72s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+    animation-delay: calc(var(--d, 0s) + var(--i, 0) * 0.045s);
+  }
+
+  .hero-better { animation: heroTextGlow 4.5s ease-in-out infinite 1.4s; }
+
+  .hero-line   { transform: scaleX(0); animation: heroDrawX 0.9s cubic-bezier(0.5, 0, 0.2, 1) both; }
+  .hero-flow   { animation: heroFlow 3.6s ease-in-out infinite; }
+
+  .hero-float    { animation: heroFloat 6.5s ease-in-out infinite; }
+  .hero-breath   { animation: heroBreath 9s ease-in-out infinite; }
+  .hero-dot      { animation: heroDot 2.6s ease-in-out infinite; }
+  .hero-glow     { animation: heroGlow 7s ease-in-out infinite; }
+  .hero-conic    { animation: heroConic 26s linear infinite; }
+  .hero-particle { animation: heroParticle var(--pdur, 7s) ease-in-out var(--pdelay, 0s) infinite; }
+  .hero-sheen::after { animation: heroSheen 5.5s ease-in-out infinite; }
 }
 
-/* Parallax layers read --mx / --my (set on the hero root by JS). */
-.hero-parallax { will-change: transform; transition: transform 0.15s ease-out; }
+@keyframes heroUp    { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes heroIn    { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heroPop   { from { opacity: 0; transform: translateY(34px) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes heroLeft  { from { opacity: 0; transform: translateX(-52px); } to { opacity: 1; transform: none; } }
+@keyframes heroRight { from { opacity: 0; transform: translateX(52px); } to { opacity: 1; transform: none; } }
 
-@keyframes heroUp {
-  from { opacity: 0; transform: translateY(24px); }
-  to   { opacity: 1; transform: none; }
+@keyframes heroLetter {
+  0%   { opacity: 0; transform: translateY(0.85em) rotate(6deg) scale(0.9); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: none; }
 }
-@keyframes heroIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
+@keyframes heroTextGlow {
+  0%, 100% { text-shadow: 0 0 0 rgba(233,194,78,0), 0 10px 34px rgba(0,0,0,0.4); }
+  50%      { text-shadow: 0 0 26px rgba(243,219,147,0.55), 0 10px 34px rgba(0,0,0,0.4); }
 }
-@keyframes heroPop {
-  from { opacity: 0; transform: translateY(34px) scale(0.92); }
-  to   { opacity: 1; transform: none; }
+@keyframes heroDrawX {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
 }
-@keyframes heroLeft {
-  from { opacity: 0; transform: translateX(-52px); }
-  to   { opacity: 1; transform: none; }
-}
-@keyframes heroRight {
-  from { opacity: 0; transform: translateX(52px); }
-  to   { opacity: 1; transform: none; }
+@keyframes heroFlow {
+  0%   { left: 0%;  opacity: 0; }
+  12%  { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { left: 100%; opacity: 0; }
 }
 @keyframes heroFloat {
   0%, 100% { transform: translateY(0); }
   50%      { transform: translateY(-16px); }
+}
+@keyframes heroBreath {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.035); }
 }
 @keyframes heroDot {
   0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.55); }
@@ -88,4 +161,18 @@ a.dnfi-link:hover { color: #C9A227; }
 @keyframes heroGlow {
   0%, 100% { opacity: 0.10; transform: translate(-50%, -50%) scale(1); }
   50%      { opacity: 0.20; transform: translate(-50%, -50%) scale(1.07); }
+}
+@keyframes heroConic {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to   { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes heroParticle {
+  0%   { transform: translate(0, 0) scale(1); opacity: var(--popacity, 0.5); }
+  33%  { transform: translate(var(--px1, 8px), var(--py1, -14px)) scale(1.15); opacity: 1; }
+  66%  { transform: translate(var(--px2, -6px), var(--py2, -22px)) scale(0.92); opacity: 0.7; }
+  100% { transform: translate(0, 0) scale(1); opacity: var(--popacity, 0.5); }
+}
+@keyframes heroSheen {
+  0%, 100% { left: -60%; }
+  55%, 100% { left: 130%; }
 }
