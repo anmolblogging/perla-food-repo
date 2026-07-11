@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, ReactNode, useState } from "react";
+import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 
 /**
  * Parse a verbatim CSS declaration string (e.g. "padding: 16px; color: #fff")
@@ -52,3 +52,45 @@ export function Hoverable({
     </Tag>
   );
 }
+
+interface ScrollRevealProps {
+  children: ReactNode;
+  delay?: number;
+  style?: CSSProperties;
+  className?: string;
+}
+
+export function ScrollReveal({ children, delay = 0, style, className }: ScrollRevealProps) {
+  const [revealed, setRevealed] = useState(false);
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRevealed(true);
+          observer.unobserve(el);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const revealStyle: CSSProperties = {
+    opacity: revealed ? 1 : 0,
+    transform: revealed ? "translateY(0)" : "translateY(28px)",
+    transition: `opacity 0.7s ease ${delay}s, transform 0.7s ease ${delay}s`,
+    ...style,
+  };
+
+  return (
+    <div ref={ref} style={revealStyle} className={className}>
+      {children}
+    </div>
+  );
+}
+

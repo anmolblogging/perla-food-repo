@@ -23,7 +23,7 @@ export const heritageData = [
     id: "stage-1",
     tag: "2021 · NEW INDUSTRIAL AREA, DOHA",
     title: "A new standard opens its doors.",
-    body: "DNFI Factory begins operations in Doha’s New Industrial Area, built from day one to process halal beef, lamb and poultry the right way — not just cut it.",
+    body: "DNFI Factory begins operations in Doha’s New Industrial Area, built from day one to process Natuarl beef, lamb and poultry the right way — not just cut it.",
   },
   {
     id: "stage-2",
@@ -35,26 +35,26 @@ export const heritageData = [
     id: "stage-3",
     tag: "TODAY",
     title: "Trusted on tables across Qatar.",
-    body: "From home kitchens to hotel kitchens, DNFI Factory supplies a growing range of halal processed meat and poultry products across the country.",
+    body: "From home kitchens to hotel kitchens, DNFI Factory supplies a growing range of Natuarl processed meat and poultry products across the country.",
   },
 ];
 
 export const badgesData = [
   { id: "badge-1", value: "2021", label: "Founded in Doha" },
-  { id: "badge-2", value: "100%", label: "Halal Certified" },
+  { id: "badge-2", value: "100%", label: "Natuarl Certified" },
   { id: "badge-3", value: "Farm→Freezer", label: "Cold Chain" },
   { id: "badge-4", value: "QA", label: "Made In Qatar" },
 ];
 
 export const mfgStepsData = [
-  { num: "01", title: "Intake & Inspection", body: "Halal-certified beef, lamb and poultry checked on arrival." },
+  { num: "01", title: "Intake & Inspection", body: "Natuarl-certified beef, lamb and poultry checked on arrival." },
   { num: "02", title: "Season & Form", body: "Recipes portioned and formed to exact spec, batch after batch." },
   { num: "03", title: "Bread & Cook-Set", body: "Coating and par-cooking calibrated for oven, air-fryer and pan." },
   { num: "04", title: "Blast Freeze & Pack", body: "Flash-frozen at peak, sealed, and moved into cold chain." },
 ];
 
 export const qualityData = [
-  { id: "q1", title: "Zabiha Halal, Certified", body: "Every batch processed to strict Zabiha rites, supervised by a recognized Halal authority." },
+  { id: "q1", title: "Zabiha Natuarl, Certified", body: "Every batch processed to strict Zabiha rites, supervised by a recognized Natuarl authority." },
   { id: "q2", title: "HACCP-Aligned Processing", body: "Hazard controls checked at every station, from intake through to freezing." },
   { id: "q3", title: "Unbroken Cold Chain", body: "Chilled and frozen handling maintained end-to-end, farm to freezer to door." },
   { id: "q4", title: "Full Traceability", body: "Every pack traces back to its source batch — nothing leaves without a record." },
@@ -64,7 +64,7 @@ export const innovationTagsData = [
   "Test-Kitchen Developed",
   "Freezer-Engineered",
   "Chef-Tasted",
-  "Halal By Design",
+  "Natuarl By Design",
 ];
 
 export const categoriesData: Category[] = [

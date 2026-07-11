@@ -41,7 +41,7 @@ export default function Nav() {
 
   return (
     <header
-      className="fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-out"
+      className="hidden md:block fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500 ease-out"
       style={{
         background: solid ? "rgba(244,235,220,0.92)" : "transparent",
         backdropFilter: solid ? "blur(10px)" : "none",
