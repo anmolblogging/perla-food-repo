@@ -130,8 +130,11 @@ const MEAT_PIECES: {
 
 export default function HeroSection() {
   const rootRef = useRef<HTMLElement>(null);
-  const [count, setCount] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [count, setCount] = useState(() =>
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 12
+      : 0
+  );
 
   // Polymap animation states
   const [assemble, setAssemble] = useState(false);
@@ -167,12 +170,7 @@ export default function HeroSection() {
     [],
   );
 
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
+  // (removed mobile state) — layout responsiveness handled via CSS
 
   // Cursor parallax: track pointer position as a -0.5..0.5 offset from the
   // hero's centre, smooth it with a lerp, and publish it as --mx / --my CSS
@@ -245,8 +243,8 @@ export default function HeroSection() {
 
   // "12M" count-up on first paint (skipped for reduced motion).
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCount(12);
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // initial count is set via useState initializer for reduced-motion users
       return;
     }
     let raf = 0;
@@ -281,13 +279,16 @@ export default function HeroSection() {
           {/* Header */}
           <div className="flex items-center justify-between mb-6 gap-1.5">
             <div className="flex items-center min-w-0">
-              <img
+              <Image
                 src="https://perla-food.com/wp-content/uploads/2025/09/Logo-scaled-e1757521826407-768x448.webp"
                 alt="Perla Food Logo"
+                width={120}
+                height={48}
                 className="h-8 w-auto object-contain"
+                unoptimized
               />
             </div>
-            <div className="flex items-center gap-1 flex-shrink-0">
+            <div className="flex items-center gap-1 shrink-0">
               <a
                 href="#contact"
                 className="inline-flex items-center gap-0.5 rounded-full border border-gray-800 px-1.5 py-1 text-[9px] font-bold text-gray-800 hover:bg-gray-800 hover:text-white transition-colors"
@@ -343,7 +344,7 @@ export default function HeroSection() {
             <div className="space-y-3">
               {/* Left Stat */}
               <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] flex-shrink-0">
+                  <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] shrink-0">
                   <Image
                     src={HERO_IMAGE_SRC}
                     alt=""
@@ -363,7 +364,7 @@ export default function HeroSection() {
                   <p className="text-xs font-bold text-white">Farm to</p>
                   <p className="text-xs font-bold text-white">Table</p>
                 </div>
-                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] flex-shrink-0">
+                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] shrink-0">
                   <Image
                     src={HERO_IMAGE_SRC}
                     alt=""
@@ -494,7 +495,7 @@ export default function HeroSection() {
               {/* ---------- Background watermark echoes (parallax) ---------- */}
               <div className="hero-a-in pointer-events-none absolute inset-0 select-none" style={{ animationDelay: "0.05s" }}>
                 <span
-                  className="hero-parallax absolute left-[9.5%] top-[15%] font-black leading-[0.86] tracking-[-0.01em] text-white/[0.05]"
+                  className="hero-parallax absolute left-[9.5%] top-[15%] font-black leading-[0.86] tracking-[-0.01em] text-white/5"
                   style={{
                     fontSize: "18cqmin",
                     transform: "translate3d(calc(var(--mx) * -34px), calc(var(--my) * -22px), 0)",
@@ -503,7 +504,7 @@ export default function HeroSection() {
                   Eat
                 </span>
                 <span
-                  className="hero-parallax absolute right-[1%] top-[30%] font-black leading-[0.86] tracking-[-0.02em] text-white/[0.05]"
+                  className="hero-parallax absolute right-[1%] top-[30%] font-black leading-[0.86] tracking-[-0.02em] text-white/5"
                   style={{
                     fontSize: "20cqmin",
                     transform: "translate3d(calc(var(--mx) * -30px), calc(var(--my) * -18px), 0)",
@@ -555,7 +556,7 @@ export default function HeroSection() {
               >
                 <div className="flex items-center gap-3">
                   <div
-                    className="hero-float relative aspect-square w-[3.6cqw] min-w-[42px] shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
+                    className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
                     style={{ backgroundColor: GREEN_DARK }}
                   >
                     <Image src={HERO_IMAGE_SRC} alt="" fill className="object-cover" sizes="56px" />
@@ -594,7 +595,7 @@ export default function HeroSection() {
                     <span className="font-bold">Table</span>
                   </p>
                   <div
-                    className="hero-float relative aspect-square w-[3.6cqw] min-w-[42px] shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
+                    className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
                     style={{ backgroundColor: GREEN_DARK, animationDelay: "1.5s" }}
                   >
                     <Image src={HERO_IMAGE_SRC} alt="" fill className="object-cover" sizes="56px" />

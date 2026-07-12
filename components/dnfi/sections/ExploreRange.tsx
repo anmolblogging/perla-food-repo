@@ -165,7 +165,9 @@ export default function ExploreRange() {
               return (
                 <button
                   key={cat.id}
-                  ref={(el) => (tabRefs.current[idx] = el)}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
                   role="tab"
                   aria-selected={isActive}
                   tabIndex={isActive ? 0 : -1}
@@ -176,7 +178,7 @@ export default function ExploreRange() {
                   style={{
                     backgroundColor: isActive ? NAVY : "transparent",
                     color: isActive ? "#fff" : `${NAVY}99`,
-                    // @ts-ignore custom focus ring color
+                    // @ts-expect-error custom focus ring color
                     "--tw-ring-color": NAVY,
                   }}
                 >
@@ -212,7 +214,7 @@ export default function ExploreRange() {
           {currentCategory.items.map((item) => (
             <div
               key={item.name}
-              className="flex-1 min-w-[260px] bg-white p-7 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-18px_rgba(30,58,110,0.25)] transition-all duration-300"
+              className="flex-1 min-w-65 bg-white p-7 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-18px_rgba(30,58,110,0.25)] transition-all duration-300"
               style={{ borderRadius: BLOB }}
             >
               <div>
@@ -236,7 +238,7 @@ export default function ExploreRange() {
                   className="group inline-flex items-center gap-0.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 rounded"
                   style={{
                     color: NAVY,
-                    // @ts-ignore custom focus ring color
+                    // @ts-expect-error custom focus ring color
                     "--tw-ring-color": NAVY,
                   }}
                 >
