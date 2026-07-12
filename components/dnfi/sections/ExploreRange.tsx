@@ -1,254 +1,272 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import {
-  Layers,
-  Award,
-  ShoppingBag,
-  Flame,
-  Sparkles,
-  Utensils,
-  ArrowUpRight,
-  BadgeCheck,
-} from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { categoriesData } from "../data";
 
-// Map category IDs to appropriate Lucide icons
-const categoryIcons: Record<string, any> = {
-  bites: Flame,
-  nuggets: Sparkles,
-  fillets: Layers,
-  classics: Utensils,
-  cheese: Award,
-  marinated: ShoppingBag,
-};
+/**
+ * This section picks up exactly where the hero leaves off: same cream
+ * background (no second hero-style block stacked underneath), navy and
+ * gold pulled from the hero's own palette, and one recurring asymmetric
+ * corner (soft everywhere, sharp bottom-left) used on every card, the
+ * control track, and the CTA block as a single consistent signature
+ * shape instead of uniform rounded rectangles.
+ *
+ * The product grid is flexbox, not a fixed-column grid — when the last
+ * row has fewer items than a full row, they grow to fill the width
+ * instead of leaving an empty grid cell behind.
+ *
+ * Category switches use a CSS "genie" transition: content collapses
+ * upward to a point and pours back open. This is a transform + blur
+ * approximation, not a true per-pixel mesh warp.
+ */
 
-const NAVY = "#0F3C6D";
-const GOLD = "#FFBA00";
-const MAROON = "#6E1F30";
+interface RangeItem {
+  name: string;
+  sub: string;
+}
+
+interface RangeCategory {
+  id: string;
+  label: string;
+  items: RangeItem[];
+}
+
+const DATA = categoriesData as RangeCategory[];
+
+const NAVY = "#1E3A6E";
+const NAVY_DEEP = "#13233F";
+const GOLD = "#D6A83A";
+const CREAM = "#F4EEE1";
+const INK = "#1A1A1A";
+
+// One radius value, reused everywhere, is the section's signature shape.
+const BLOB = "36px 36px 36px 8px";
+const BLOB_LG = "48px 48px 48px 12px";
+
+const SYSTEM_FONT =
+  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+type Phase = "idle" | "exit" | "enter";
 
 export default function ExploreRange() {
-  const [selectedId, setSelectedId] = useState<string>("bites");
-  const [, startTransition] = useTransition();
+  const [selectedId, setSelectedId] = useState<string>(DATA[0]?.id ?? "");
+  const [displayId, setDisplayId] = useState<string>(DATA[0]?.id ?? "");
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [revealed, setRevealed] = useState(false);
 
-  const handleSelect = (id: string) => {
-    if (id === selectedId) return;
-    startTransition(() => setSelectedId(id));
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const currentIndex = Math.max(0, DATA.findIndex((c) => c.id === displayId));
+  const currentCategory = DATA[currentIndex] || DATA[0];
+
+  useEffect(() => {
+    const node = sectionRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setRevealed(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, []);
+
+  const selectCategory = (id: string) => {
+    if (id === selectedId || phase !== "idle") return;
+    setSelectedId(id);
+
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (prefersReduced) {
+      setDisplayId(id);
+      return;
+    }
+
+    setPhase("exit");
+    timeoutRef.current = setTimeout(() => {
+      setDisplayId(id);
+      setPhase("enter");
+      timeoutRef.current = setTimeout(() => setPhase("idle"), 420);
+    }, 200);
   };
 
-  const currentCategory =
-    categoriesData.find((c) => c.id === selectedId) || categoriesData[0];
+  const handleTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") nextIdx = (idx + 1) % DATA.length;
+    else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + DATA.length) % DATA.length;
+    else if (e.key === "Home") nextIdx = 0;
+    else if (e.key === "End") nextIdx = DATA.length - 1;
+
+    if (nextIdx !== null) {
+      e.preventDefault();
+      tabRefs.current[nextIdx]?.focus();
+      selectCategory(DATA[nextIdx].id);
+    }
+  };
 
   return (
     <section
-      id="range"
-      className="w-full py-24 lg:py-32 font-sans antialiased"
-      style={{ backgroundColor: NAVY }}
+      ref={sectionRef}
+      className={
+        "w-full py-14 lg:py-20 transition-opacity duration-700 ease-out" +
+        (revealed ? " opacity-100" : " opacity-0")
+      }
+      style={{ backgroundColor: CREAM, fontFamily: SYSTEM_FONT }}
     >
-      <div className="w-full px-6 sm:px-10 lg:px-16 xl:px-20">
-        {/* ── Header ── */}
-        <div className="max-w-2xl mx-auto text-center mb-16">
-          <p
-            className="text-xs font-semibold uppercase tracking-[0.2em] mb-4"
-            style={{ color: GOLD }}
-          >
-            Our Selection
+      <div className="w-full px-4 sm:px-8 lg:px-12">
+        {/* ── Compact header row — no second hero block, just continues the cream ── */}
+        <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
+          <div>
+            <span
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wide mb-4"
+              style={{ backgroundColor: GOLD, color: NAVY_DEEP }}
+            >
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: NAVY_DEEP }} />
+              The Range
+            </span>
+            <h2
+              className="font-bold tracking-tight leading-[1.08] text-3xl sm:text-4xl max-w-lg"
+              style={{ color: NAVY }}
+            >
+              Crafted to a higher standard.
+            </h2>
+          </div>
+          <p className="text-base leading-relaxed max-w-sm" style={{ color: `${INK}99` }}>
+            From crispy breaded bites to ready-to-grill classics — every cut
+            in our range, made the same careful way.
           </p>
-          <h2 className="text-4xl sm:text-5xl font-semibold tracking-tight text-white leading-[1.1] mb-4">
-            Crafted to a higher standard
-          </h2>
-          <p className="text-white/60 text-lg leading-relaxed">
-            From crispy breaded bites to ready-to-grill classics — explore
-            our complete processed meat range.
-          </p>
-          <div
-            className="w-12 h-[3px] rounded-full mx-auto mt-8"
-            style={{ background: `linear-gradient(90deg, ${GOLD}, #fff)` }}
-          />
         </div>
 
-        {/* ── Mobile Category Selector (pill tabs, hidden on lg+) ── */}
-        <div className="lg:hidden mb-10 -mx-6 px-6 overflow-x-auto no-scrollbar">
-          <div className="flex justify-start gap-2 w-max">
-            {categoriesData.map((cat) => {
-              const Icon = categoryIcons[cat.id] || ShoppingBag;
+        {/* ── Segmented control ── */}
+        <div className="mb-8 -mx-4 px-4 sm:mx-0 sm:px-0 overflow-x-auto no-scrollbar">
+          <div
+            role="tablist"
+            aria-label="Product categories"
+            className="inline-flex gap-1 p-1 bg-white/70 w-max"
+            style={{ borderRadius: BLOB }}
+          >
+            {DATA.map((cat, idx) => {
               const isActive = cat.id === selectedId;
               return (
                 <button
                   key={cat.id}
-                  onClick={() => handleSelect(cat.id)}
-                  aria-pressed={isActive}
-                  className="flex items-center gap-2 shrink-0 px-5 py-2.5 rounded-full text-sm font-medium transition-all duration-300"
-                  style={
-                    isActive
-                      ? { backgroundColor: "#fff", color: NAVY }
-                      : { backgroundColor: "rgba(255,255,255,0.08)", color: "rgba(255,255,255,0.8)" }
-                  }
+                  ref={(el) => (tabRefs.current[idx] = el)}
+                  role="tab"
+                  aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => selectCategory(cat.id)}
+                  onKeyDown={(e) => handleTabKeyDown(e, idx)}
+                  disabled={phase !== "idle"}
+                  className="relative flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2"
+                  style={{
+                    backgroundColor: isActive ? NAVY : "transparent",
+                    color: isActive ? "#fff" : `${NAVY}99`,
+                    // @ts-ignore custom focus ring color
+                    "--tw-ring-color": NAVY,
+                  }}
                 >
-                  <Icon
-                    className="w-4 h-4"
-                    strokeWidth={1.75}
-                    style={{ color: isActive ? MAROON : GOLD }}
-                  />
+                  {isActive && (
+                    <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: GOLD }} />
+                  )}
                   {cat.label}
-                  <span
-                    className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                    style={
-                      isActive
-                        ? { backgroundColor: "rgba(15,60,109,0.1)" }
-                        : { backgroundColor: "rgba(255,255,255,0.1)", color: "rgba(255,255,255,0.6)" }
-                    }
-                  >
-                    {cat.items.length}
-                  </span>
                 </button>
               );
             })}
           </div>
         </div>
 
-        {/* ── Sidebar (left) + Content (right) ── */}
-        <div className="flex flex-col lg:flex-row gap-10 lg:gap-16">
-          {/* Sidebar — desktop only */}
-          <aside className="hidden lg:block lg:w-64 shrink-0">
-            <div className="lg:sticky lg:top-32 space-y-1">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.15em] text-white/40 px-4 mb-3">
-                Categories
-              </p>
-              {categoriesData.map((cat) => {
-                const Icon = categoryIcons[cat.id] || ShoppingBag;
-                const isActive = cat.id === selectedId;
-                return (
-                  <button
-                    key={cat.id}
-                    onClick={() => handleSelect(cat.id)}
-                    aria-pressed={isActive}
-                    className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-left transition-all duration-200 relative"
-                    style={{
-                      backgroundColor: isActive ? "rgba(255,255,255,0.08)" : "transparent",
-                    }}
-                  >
-                    <span
-                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] rounded-full transition-all duration-200"
-                      style={{
-                        height: isActive ? "60%" : "0%",
-                        backgroundColor: GOLD,
-                      }}
-                    />
-                    <Icon
-                      className="w-[18px] h-[18px] shrink-0"
-                      strokeWidth={1.75}
-                      style={{ color: isActive ? GOLD : "rgba(255,255,255,0.4)" }}
-                    />
-                    <span
-                      className="text-[15px] font-medium tracking-tight flex-1"
-                      style={{ color: isActive ? "#fff" : "rgba(255,255,255,0.6)" }}
-                    >
-                      {cat.label}
-                    </span>
-                    <span
-                      className="text-[11px] font-semibold px-1.5 py-0.5 rounded-full"
-                      style={{
-                        backgroundColor: isActive ? "rgba(255,186,0,0.15)" : "rgba(255,255,255,0.06)",
-                        color: isActive ? GOLD : "rgba(255,255,255,0.4)",
-                      }}
-                    >
-                      {cat.items.length}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </aside>
+        {/* ── Category label ── */}
+        <p
+          className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] mb-5 px-1"
+          style={{ color: `${INK}66` }}
+        >
+          <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: GOLD }} />
+          {currentCategory.label}
+        </p>
 
-          {/* Content — product grid */}
-          <div className="flex-1 min-w-0">
-            <div className="flex items-baseline justify-between mb-6 pb-4 border-b border-white/10">
-              <h3 className="text-xl font-semibold tracking-tight text-white">
-                {currentCategory.label}
-              </h3>
-              <span className="text-sm text-white/40">
-                {currentCategory.items.length} products
-              </span>
-            </div>
-
+        {/* ── Product row — flexbox, so a short last row fills width instead of leaving a gap ── */}
+        <div
+          role="tabpanel"
+          aria-live="polite"
+          className={
+            "flex flex-wrap gap-5" +
+            (phase === "exit" ? " genie-exit" : "") +
+            (phase === "enter" ? " genie-enter" : "")
+          }
+        >
+          {currentCategory.items.map((item) => (
             <div
-              key={selectedId}
-              className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-fade-in"
+              key={item.name}
+              className="flex-1 min-w-[260px] bg-white p-7 flex flex-col justify-between shadow-[0_1px_3px_rgba(0,0,0,0.05)] hover:shadow-[0_20px_40px_-18px_rgba(30,58,110,0.25)] transition-all duration-300"
+              style={{ borderRadius: BLOB }}
             >
-              {currentCategory.items.map((item) => {
-                const Icon = categoryIcons[currentCategory.id] || ShoppingBag;
-                return (
-                  <div
-                    key={item.name}
-                    className="group relative flex flex-col justify-between rounded-3xl p-8 bg-white/[0.04] border border-white/10 hover:border-white/20 hover:bg-white/[0.06] shadow-[0_1px_2px_rgba(0,0,0,0.1)] transition-all duration-300"
-                  >
-                    <div>
-                      <div
-                        className="w-11 h-11 rounded-2xl flex items-center justify-center mb-6"
-                        style={{ backgroundColor: "rgba(255,255,255,0.08)" }}
-                      >
-                        <Icon className="w-5 h-5" strokeWidth={1.75} style={{ color: GOLD }} />
-                      </div>
+              <div>
+                <h3 className="text-[19px] font-bold tracking-tight mb-2" style={{ color: INK }}>
+                  {item.name}
+                </h3>
+                <p className="text-[15px] leading-relaxed line-clamp-3" style={{ color: `${INK}8C` }}>
+                  {item.sub}
+                </p>
+              </div>
 
-                      <h3 className="text-lg font-semibold tracking-tight text-white mb-2">
-                        {item.name}
-                      </h3>
-                      <p className="text-sm text-white/50 leading-relaxed mb-6 line-clamp-3">
-                        {item.sub}
-                      </p>
-                    </div>
-
-                    <div>
-                      <div className="flex items-center gap-1.5 text-xs font-medium text-white/50 mb-5">
-                        <BadgeCheck className="w-3.5 h-3.5" style={{ color: GOLD }} />
-                        100% Halal · Ready to cook
-                      </div>
-
-                      <div className="flex items-center justify-between pt-5 border-t border-white/10">
-                        <a
-                          href="#products"
-                          className="text-sm font-medium text-white hover:opacity-60 transition-opacity"
-                        >
-                          Details
-                        </a>
-                        <a
-                          href="#contact"
-                          className="inline-flex items-center gap-1 text-sm font-semibold transition-opacity hover:opacity-80"
-                          style={{ color: GOLD }}
-                        >
-                          Inquire
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
+              <div
+                className="flex items-center justify-between pt-6 mt-6 border-t"
+                style={{ borderColor: `${INK}14` }}
+              >
+                <span className="text-xs" style={{ color: `${INK}66` }}>
+                  100% Halal
+                </span>
+                <a
+                  href="#contact"
+                  className="group inline-flex items-center gap-0.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 rounded"
+                  style={{
+                    color: NAVY,
+                    // @ts-ignore custom focus ring color
+                    "--tw-ring-color": NAVY,
+                  }}
+                >
+                  Learn more
+                  <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </a>
+              </div>
             </div>
-          </div>
+          ))}
         </div>
 
-        {/* ── Bulk / Custom Orders Strip ── */}
+        {/* ── CTA block ── */}
         <div
-          className="mt-16 flex flex-col sm:flex-row items-center justify-between gap-6 rounded-3xl px-8 py-8 sm:px-10 sm:py-9"
-          style={{ backgroundColor: GOLD }}
+          className="mt-10 px-8 py-10 sm:px-12 sm:py-12 flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left"
+          style={{ backgroundColor: NAVY_DEEP, borderRadius: BLOB_LG }}
         >
-          <div className="text-center sm:text-left">
-            <h4 className="text-lg font-semibold tracking-tight mb-1" style={{ color: MAROON }}>
+          <div>
+            <h4 className="text-white text-2xl font-bold tracking-tight mb-2">
               Need custom cuts or bulk packaging?
             </h4>
-            <p className="text-sm" style={{ color: `${MAROON}CC` }}>
+            <p className="text-white/60 text-base">
               Our team supports institutional and wholesale orders.
             </p>
           </div>
           <a
             href="#contact"
-            className="shrink-0 inline-flex items-center gap-2 px-6 py-3 rounded-full text-sm font-semibold transition-transform hover:scale-[1.03]"
-            style={{ backgroundColor: MAROON, color: "#fff" }}
+            className="shrink-0 inline-flex items-center gap-2 px-7 py-3.5 rounded-full text-sm font-bold transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            style={{ backgroundColor: GOLD, color: NAVY_DEEP }}
           >
             Contact Support
-            <ArrowUpRight className="w-4 h-4" />
           </a>
         </div>
       </div>
@@ -261,22 +279,45 @@ export default function ExploreRange() {
           -ms-overflow-style: none;
           scrollbar-width: none;
         }
-        @keyframes fade-in {
-          from {
-            opacity: 0;
-            transform: translateY(6px);
-          }
-          to {
+        .genie-exit {
+          transform-origin: top center;
+          animation: genieExit 200ms cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+        }
+        .genie-enter {
+          transform-origin: top center;
+          animation: genieEnter 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        @keyframes genieExit {
+          0% {
             opacity: 1;
-            transform: translateY(0);
+            transform: scaleY(1) scaleX(1) translateY(0);
+            filter: blur(0);
+          }
+          100% {
+            opacity: 0;
+            transform: scaleY(0.04) scaleX(0.35) translateY(-24px);
+            filter: blur(8px);
           }
         }
-        .animate-fade-in {
-          animation: fade-in 0.35s ease both;
+        @keyframes genieEnter {
+          0% {
+            opacity: 0;
+            transform: scaleY(0.04) scaleX(0.35) translateY(-24px);
+            filter: blur(8px);
+          }
+          65% {
+            opacity: 1;
+            transform: scaleY(1.04) scaleX(1.01) translateY(3px);
+            filter: blur(0);
+          }
+          100% {
+            transform: scaleY(1) scaleX(1) translateY(0);
+          }
         }
         @media (prefers-reduced-motion: reduce) {
-          .animate-fade-in {
-            animation: none;
+          .genie-exit,
+          .genie-enter {
+            animation: none !important;
           }
         }
       `}</style>

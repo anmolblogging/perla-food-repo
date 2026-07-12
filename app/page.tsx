@@ -1,4 +1,5 @@
 import Hero from '@/components/Hero' ;
+import Hero2 from '@/components/Hero2' ;
 import Nav from '@/components/dnfi/Nav';
 import Ticker from '@/components/dnfi/sections/Ticker';
 import ExploreRange from '@/components/dnfi/sections/ExploreRange';
@@ -15,6 +16,8 @@ export default function Home() {
     <div>
       <Nav/>
       <Hero/>
+      <Ticker />
+      <Hero2 />
       <Ticker />
       <ExploreRange />
       <Heritage />
