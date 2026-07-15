@@ -1,6 +1,10 @@
 "use client";
 
+import HeritageVideo from "../HeritageVideo";
 import { ScrollReveal } from "../util";
+
+/** Facility summary card ("Doha Factory Preview") — hidden for now. Flip to true to restore. */
+const SHOW_FACILITY_CARD = false;
 
 const storyStages = [
   {
@@ -25,23 +29,25 @@ const storyStages = [
 
 export default function Heritage() {
   return (
-    <section id="heritage" className="w-full bg-[#F4EBDC] py-24 md:py-32 relative overflow-hidden">
+    // Asymmetric padding: the section above contributes its own bottom padding,
+    // so a full py-32 up top stacked into an oversized gap.
+    <section id="heritage" className="w-full bg-[#FFFFFF] pt-10 md:pt-12 pb-24 md:pb-32 relative overflow-hidden">
       {/* Background Watermark */}
-      <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 select-none pointer-events-none font-serif text-[24vw] text-[#0F3C6D]/[0.015] leading-none z-0">
+      <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 select-none pointer-events-none font-serif text-[24vw] text-[#00538B]/[0.015] leading-none z-0">
         قصتنا
       </div>
 
       <div className="max-w-7xl mx-auto px-6 relative z-10">
         
         {/* Section Header */}
-        <div className="max-w-3xl mb-16 md:mb-24">
-          <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#0F3C6D] block mb-3 uppercase">
+        <div className="max-w-3xl mb-2 md:mb-3">
+          <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#00538B] block mb-3 uppercase">
             OUR HERITAGE · قصتنا
           </span>
-          <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#2A1712] tracking-tight leading-[1.1] mb-6">
+          <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6">
             From raw cuts to frozen craft.
           </h2>
-          <p className="text-sm md:text-base text-[#5A453C]/80 leading-relaxed max-w-xl">
+          <p className="text-sm md:text-base text-[#0C3057]/80 leading-relaxed max-w-xl">
             A look inside our continuous processing line—three essential stages that define the standard of every product in your freezer.
           </p>
         </div>
@@ -52,16 +58,20 @@ export default function Heritage() {
             <ScrollReveal key={stage.id} delay={idx * 0.1}>
               <div className="flex flex-col gap-6">
                 {/* Thin gold timeline divider */}
-                <div className="h-[2px] bg-[#FFBA00]/40 w-full" />
+                <div className="h-[2px] bg-[#F9B418]/40 w-full" />
                 
                 <div>
-                  <span className="font-mono text-[9px] tracking-widest text-[#FFBA00] block mb-3 font-semibold uppercase">
+                  {/* Blue, not brand gold: this section is white, and gold on
+                      white lands ~1.7:1 — far under the 4.5:1 AA floor. Matches
+                      the section eyebrow above, which already uses this token.
+                      Gold still carries the divider directly above. */}
+                  <span className="font-mono text-[9px] tracking-widest text-[#00538B] block mb-3 font-semibold uppercase">
                     {stage.year}
                   </span>
-                  <h3 className="font-serif text-xl md:text-2xl font-normal text-[#2A1712] mb-3">
+                  <h3 className="font-serif text-xl md:text-2xl font-normal text-[#0C3057] mb-3">
                     {stage.title}
                   </h3>
-                  <p className="text-xs md:text-sm text-[#5A453C]/85 leading-relaxed">
+                  <p className="text-xs md:text-sm text-[#0C3057]/85 leading-relaxed">
                     {stage.body}
                   </p>
                 </div>
@@ -72,7 +82,7 @@ export default function Heritage() {
 
         {/* Premium Browser Mockup YouTube Video Embed */}
         <ScrollReveal delay={0.12}>
-          <div className="w-full max-w-[1180px] mx-auto md:h-[450px] flex flex-col bg-[#0A294A] border border-white/10 rounded-3xl overflow-hidden shadow-2xl mb-12">
+          <div className="w-full max-w-[1180px] mx-auto md:h-[450px] flex flex-col bg-[#0C3057] border border-white/10 rounded-3xl overflow-hidden shadow-2xl mb-12">
             {/* Header bar */}
             <div className="shrink-0 px-6 py-4 border-b border-white/10 flex justify-between items-center bg-white/[0.01]">
               <div className="flex gap-2">
@@ -80,38 +90,33 @@ export default function Heritage() {
                 <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
                 <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
               </div>
-              <span className="text-[9px] font-mono tracking-widest text-[#F4EBDC]/40 uppercase">
+              <span className="text-[9px] font-mono tracking-widest text-[#FFFFFF]/40 uppercase">
                 dnfi-processing-line.mp4
               </span>
             </div>
 
             {/* 16:9 on mobile; on md+ the card is pinned to the reference 450px block height */}
             <div className="relative w-full aspect-[16/9] md:aspect-auto md:flex-1">
-              <iframe
-                src="https://www.youtube.com/embed/MXnGTwz9ZIU"
-                title="DNFI Processing Facility Video"
-                className="absolute inset-0 w-full h-full border-0"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-              />
+              <HeritageVideo />
             </div>
           </div>
         </ScrollReveal>
 
         {/* Structured Facility Details Card (Apple-style summary block) */}
+        {SHOW_FACILITY_CARD && (
         <ScrollReveal delay={0.15}>
-          <div className="w-full bg-[#0A294A] text-[#F4EBDC] border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
+          <div className="w-full bg-[#0C3057] text-[#FFFFFF] border border-white/10 rounded-3xl p-8 md:p-12 shadow-2xl relative overflow-hidden flex flex-col sm:flex-row justify-between items-start sm:items-center gap-8">
             {/* Ambient background glow */}
-            <div className="absolute -right-24 -bottom-24 w-48 h-48 bg-[#FFBA00]/10 rounded-full blur-[80px] pointer-events-none" />
+            <div className="absolute -right-24 -bottom-24 w-48 h-48 bg-[#F9B418]/10 rounded-full blur-[80px] pointer-events-none" />
 
             <div>
-              <span className="text-[9px] font-bold tracking-[0.2em] text-[#FFBA00] uppercase block mb-2">
+              <span className="text-[9px] font-bold tracking-[0.2em] text-[#F9B418] uppercase block mb-2">
                 DOHA FACTORY PREVIEW
               </span>
-              <h4 className="font-serif text-2xl font-normal text-[#F4EBDC] tracking-wide mb-2">
+              <h4 className="font-serif text-2xl font-normal text-[#FFFFFF] tracking-wide mb-2">
                 Doha New Industrial Area
               </h4>
-              <p className="text-xs text-[#F4EBDC]/60 max-w-md">
+              <p className="text-xs text-[#FFFFFF]/60 max-w-md">
                 State-of-the-art facility equipped with precision mixing, forming, and advanced spiral blast-freezers to guarantee unbroken quality.
               </p>
             </div>
@@ -122,7 +127,7 @@ export default function Heritage() {
                 <span className="text-[8px] font-bold tracking-widest text-white/40 block mb-1">
                   ESTABLISHED
                 </span>
-                <span className="font-mono text-base font-semibold text-[#FFBA00]">
+                <span className="font-mono text-base font-semibold text-[#F9B418]">
                   2021
                 </span>
               </div>
@@ -130,13 +135,14 @@ export default function Heritage() {
                 <span className="text-[8px] font-bold tracking-widest text-white/40 block mb-1">
                   LOCATION
                 </span>
-                <span className="font-serif text-base text-[#F4EBDC]">
+                <span className="font-serif text-base text-[#FFFFFF]">
                   Qatar
                 </span>
               </div>
             </div>
           </div>
         </ScrollReveal>
+        )}
 
       </div>
     </section>

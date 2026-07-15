@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 28 11" role="img" aria-label="Flag of Qatar">
+  <title>Flag of Qatar</title>
+  <!-- Official proportions 28:11, maroon #8D1B3D, nine-point serrated partition. -->
+  <rect width="28" height="11" fill="#8D1B3D"/>
+  <path fill="#FFFFFF" d="M0,0 L6,0
+    L9,0.6111 L6,1.2222
+    L9,1.8333 L6,2.4444
+    L9,3.0556 L6,3.6667
+    L9,4.2778 L6,4.8889
+    L9,5.5    L6,6.1111
+    L9,6.7222 L6,7.3333
+    L9,7.9444 L6,8.5556
+    L9,9.1667 L6,9.7778
+    L9,10.3889 L6,11
+    L0,11 Z"/>
+</svg>

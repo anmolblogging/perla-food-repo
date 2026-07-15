@@ -8,24 +8,25 @@ import BadgeStrip from '@/components/dnfi/sections/BadgeStrip';
 import Manufacturing from '@/components/dnfi/sections/Manufacturing';
 import QualityAssurance from '@/components/dnfi/sections/QualityAssurance';
 import Innovation from '@/components/dnfi/sections/Innovation';
-import ProductsGallery from '@/components/dnfi/sections/ProductsGallery';
 import Contact from '@/components/dnfi/sections/Contact';
 
 export default function Home() {
   return (
     <div>
-      <Nav/>
+      {/* Fixed header stack: announcement ticker pinned above the nav, both
+          overlaying the full-height hero. */}
+      <div className="fixed inset-x-0 top-0 z-50">
+        <Ticker />
+        <Nav />
+      </div>
       <Hero/>
-      <Ticker />
       <Hero2 />
-      <Ticker />
       <ExploreRange />
       <Heritage />
       <BadgeStrip />
       <Manufacturing />
       <QualityAssurance />
       <Innovation />
-      <ProductsGallery />
       <Contact />
     </div>
   );

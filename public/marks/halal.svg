@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Halal">
+  <title>Halal</title>
+  <!-- Generic halal mark (the descriptive word, not a certifier's trademark).
+       Rendered via <img>, so only system fonts resolve — hence the Arabic and
+       Latin fallback stacks rather than the site's webfont. -->
+  <circle cx="50" cy="50" r="47" fill="none" stroke="#F9B418" stroke-width="4"/>
+  <circle cx="50" cy="50" r="40.5" fill="none" stroke="#F9B418" stroke-width="1.5" opacity="0.55"/>
+  <text x="50" y="55" text-anchor="middle"
+        font-family="'Geeza Pro','Noto Naskh Arabic','Segoe UI','Tahoma','Arial',sans-serif"
+        font-size="34" fill="#FFFFFF">حلال</text>
+  <text x="50" y="78" text-anchor="middle"
+        font-family="'Helvetica Neue','Arial',sans-serif"
+        font-size="13" font-weight="700" letter-spacing="2.4" fill="#F9B418">HALAL</text>
+</svg>

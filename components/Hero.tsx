@@ -16,11 +16,11 @@ import { PRODUCTS, SLOTS, type Product } from "@/lib/products";
  * bottom-left/bottom-right cream zones — is deliberately unchanged.
  */
 
-const GREEN = "#0F3C6D"; // panel — brand navy
-const GREEN_DARK = "#0A294A"; // drawer + thumbnail backing
-const YELLOW = "#FFBA00"; // accent — brand gold
-const INK = "#2A1712";
-const CREAM = "#F4EBDC";
+const GREEN = "#00538B"; // panel — brand navy
+const GREEN_DARK = "#0C3057"; // drawer + thumbnail backing
+const YELLOW = "#F9B418"; // accent — brand gold
+const INK = "#0C3057";
+const CREAM = "#FFFFFF";
 const DISPLAY = "'Poppins', ui-sans-serif, system-ui, sans-serif";
 
 /** Distance packs travel from off-stage. vmax keeps them clear of any viewport. */
@@ -70,18 +70,18 @@ const PARTICLES: Array<{
   left: string; top: string; size: number; color: string;
   pdur: string; pdelay: string; px1: string; py1: string; px2: string; py2: string; op: number; blur?: number;
 }> = [
-    { left: "31%", top: "20%", size: 6, color: "#F3DB93", pdur: "6.5s", pdelay: "0.2s", px1: "10px", py1: "-16px", px2: "-8px", py2: "-26px", op: 0.7 },
+    { left: "31%", top: "20%", size: 6, color: "#FFD98A", pdur: "6.5s", pdelay: "0.2s", px1: "10px", py1: "-16px", px2: "-8px", py2: "-26px", op: 0.7 },
     { left: "66%", top: "18%", size: 5, color: "#ffffff", pdur: "7.4s", pdelay: "0.8s", px1: "-12px", py1: "-10px", px2: "6px", py2: "-22px", op: 0.55 },
-    { left: "72%", top: "30%", size: 8, color: "#E7C24E", pdur: "8.1s", pdelay: "0.1s", px1: "8px", py1: "12px", px2: "16px", py2: "-8px", op: 0.6, blur: 1 },
-    { left: "24%", top: "34%", size: 5, color: "#F3DB93", pdur: "6.9s", pdelay: "1.1s", px1: "-10px", py1: "10px", px2: "-4px", py2: "20px", op: 0.6 },
+    { left: "72%", top: "30%", size: 8, color: "#FFB71B", pdur: "8.1s", pdelay: "0.1s", px1: "8px", py1: "12px", px2: "16px", py2: "-8px", op: 0.6, blur: 1 },
+    { left: "24%", top: "34%", size: 5, color: "#FFD98A", pdur: "6.9s", pdelay: "1.1s", px1: "-10px", py1: "10px", px2: "-4px", py2: "20px", op: 0.6 },
     { left: "48%", top: "14%", size: 4, color: "#ffffff", pdur: "5.8s", pdelay: "0.5s", px1: "6px", py1: "-12px", px2: "-6px", py2: "-18px", op: 0.75 },
-    { left: "78%", top: "46%", size: 6, color: "#F3DB93", pdur: "7.8s", pdelay: "0.9s", px1: "12px", py1: "8px", px2: "4px", py2: "18px", op: 0.55, blur: 1 },
-    { left: "20%", top: "52%", size: 7, color: "#E7C24E", pdur: "8.6s", pdelay: "0.3s", px1: "-8px", py1: "14px", px2: "-14px", py2: "4px", op: 0.5, blur: 1 },
+    { left: "78%", top: "46%", size: 6, color: "#FFD98A", pdur: "7.8s", pdelay: "0.9s", px1: "12px", py1: "8px", px2: "4px", py2: "18px", op: 0.55, blur: 1 },
+    { left: "20%", top: "52%", size: 7, color: "#FFB71B", pdur: "8.6s", pdelay: "0.3s", px1: "-8px", py1: "14px", px2: "-14px", py2: "4px", op: 0.5, blur: 1 },
     { left: "58%", top: "60%", size: 5, color: "#ffffff", pdur: "6.2s", pdelay: "1.4s", px1: "8px", py1: "12px", px2: "-4px", py2: "22px", op: 0.5 },
-    { left: "38%", top: "63%", size: 6, color: "#F3DB93", pdur: "7.1s", pdelay: "0.6s", px1: "-6px", py1: "14px", px2: "8px", py2: "24px", op: 0.55 },
+    { left: "38%", top: "63%", size: 6, color: "#FFD98A", pdur: "7.1s", pdelay: "0.6s", px1: "-6px", py1: "14px", px2: "8px", py2: "24px", op: 0.55 },
     { left: "69%", top: "56%", size: 4, color: "#ffffff", pdur: "5.9s", pdelay: "1.7s", px1: "10px", py1: "-8px", px2: "2px", py2: "-16px", op: 0.65 },
-    { left: "44%", top: "26%", size: 3, color: "#F3DB93", pdur: "6.7s", pdelay: "1.2s", px1: "-8px", py1: "-10px", px2: "6px", py2: "-20px", op: 0.8 },
-    { left: "55%", top: "40%", size: 9, color: "#C9A227", pdur: "9.2s", pdelay: "0.4s", px1: "6px", py1: "10px", px2: "-8px", py2: "18px", op: 0.35, blur: 2 },
+    { left: "44%", top: "26%", size: 3, color: "#FFD98A", pdur: "6.7s", pdelay: "1.2s", px1: "-8px", py1: "-10px", px2: "6px", py2: "-20px", op: 0.8 },
+    { left: "55%", top: "40%", size: 9, color: "#F9B418", pdur: "9.2s", pdelay: "0.4s", px1: "6px", py1: "10px", px2: "-8px", py2: "18px", op: 0.35, blur: 2 },
   ];
 
 // ============================================================
@@ -554,11 +554,11 @@ export default function HeroSection() {
           </div>
 
           {/* Hero Content */}
-          <div className="relative bg-[#0F3C6D] rounded-2xl overflow-hidden p-6 mb-4">
+          <div className="relative bg-[#00538B] rounded-2xl overflow-hidden p-6 mb-4">
             {/* Main Text */}
             <div className="mb-6">
               <h1 className="text-4xl font-black text-white mb-2">Real</h1>
-              <h1 className="text-4xl font-black text-[#FFBA00] mb-6">Good.</h1>
+              <h1 className="text-4xl font-black text-[#F9B418] mb-6">Good.</h1>
 
               {/* Subtext */}
               <p className="text-sm font-medium text-white/90 mb-4">
@@ -568,7 +568,7 @@ export default function HeroSection() {
               {/* CTA Button */}
               <a
                 href="#range"
-                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F3C6D] hover:bg-[#FFBA00] transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#00538B] hover:bg-[#F9B418] transition-colors"
               >
                 EXPLORE THE RANGE
                 <ArrowRight className="h-3 w-3" />
@@ -604,13 +604,13 @@ export default function HeroSection() {
               <div className="flex items-center gap-2 mb-3">
                 <a
                   href="tel:+97470066222"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFBA00] text-[#0F3C6D]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F9B418] text-[#00538B]"
                 >
                   <Phone className="h-4 w-4" />
                 </a>
                 <a
                   href="#"
-                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-gray-300 text-[#0F3C6D]"
+                  className="flex h-9 w-9 items-center justify-center rounded-full border-2 border-gray-300 text-[#00538B]"
                 >
                   <LinkedInIcon className="h-4 w-4" />
                 </a>
@@ -625,9 +625,9 @@ export default function HeroSection() {
               <div>
                 <a
                   href="#watch"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FFBA00] px-3 py-1.5 text-xs font-bold text-[#0F3C6D]"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#F9B418] px-3 py-1.5 text-xs font-bold text-[#00538B]"
                 >
-                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#0F3C6D]">
+                  <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#00538B]">
                     <Play className="ml-0.5 h-2 w-2 fill-white text-white" />
                   </span>
                   WATCH VIDEO
@@ -635,7 +635,7 @@ export default function HeroSection() {
               </div>
               <div className="text-right">
                 <div className="flex items-baseline gap-1">
-                  <span className="text-xl font-black text-[#0F3C6D]">{count}M</span>
+                  <span className="text-xl font-black text-[#00538B]">{count}M</span>
                   <span className="text-xs font-medium text-gray-600">
                     Healthy<br />meals
                   </span>
@@ -646,7 +646,7 @@ export default function HeroSection() {
             {/* Nutrition Link */}
             <a
               href="#nutrition"
-              className="block text-center text-xs font-bold text-[#0F3C6D] underline underline-offset-2"
+              className="block text-center text-xs font-bold text-[#00538B] underline underline-offset-2"
             >
               EXPLORE NUTRITION
             </a>
@@ -723,9 +723,9 @@ export default function HeroSection() {
                   Real
                 </span>
                 <span
-                  className="hero-parallax absolute right-[1%] top-[30%] font-black leading-[0.86] tracking-[-0.02em] text-white/5"
+                  className="hero-parallax absolute right-[1.5%] top-[15%] font-black leading-[0.86] tracking-[-0.02em] text-white/5"
                   style={{
-                    fontSize: "20cqmin",
+                    fontSize: "18cqmin",
                     transform: "translate3d(calc(var(--mx) * -30px), calc(var(--my) * -18px), 0)",
                   }}
                 >
@@ -767,16 +767,19 @@ export default function HeroSection() {
                paint over the display type and stat cards regardless. ── */}
 
             {/* ---------- Left floating stat card ---------- */}
+            {/* top matches the right card so both stat cards sit on one line. */}
             <div
-              className="hero-a-up group absolute left-[4%] top-[45%] z-40"
+              className="hero-a-up group absolute left-[4%] top-[53%] z-40"
               style={{ width: "16%", maxWidth: 200, animationDelay: "0.65s" }}
             >
               <div className="flex items-center gap-3">
                 <div
-                  className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
+                  className="relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
                   style={{ backgroundColor: GREEN_DARK }}
                 >
-                  <Image src="/products/peri-peri-bites.webp" alt="" fill className="object-contain p-1" sizes="56px" />
+                  {/* unoptimized: next/image refuses to optimize SVG unless
+                      images.dangerouslyAllowSVG is set. */}
+                  <Image src="/marks/halal.svg" alt="" fill className="object-contain p-1.5" sizes="56px" unoptimized />
                 </div>
                 <p className="font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
                   100%
@@ -786,51 +789,30 @@ export default function HeroSection() {
               </div>
             </div>
 
-            {/* left connector: line drawn from under the card out to a dot at the image. */}
-            <div
-              className="pointer-events-none absolute left-[4%] top-[55%] z-40 flex items-center"
-              style={{ width: "31%" }}
-            >
-              <div
-                className="hero-line hero-flow-track relative h-px flex-1 overflow-visible bg-white/40"
-                style={{ ["--line-origin" as string]: "left", animationDelay: "0.95s" }}
-              >
-                <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" />
-              </div>
-              <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
-            </div>
-
             {/* ---------- Right floating stat card ---------- */}
             <div
               className="hero-a-up group absolute right-[4%] top-[53%] z-40"
               style={{ width: "17%", maxWidth: 210, animationDelay: "0.75s" }}
             >
-              <div className="flex items-center justify-end gap-3">
+              {/* Row height is pinned to the left card's square thumbnail so
+                  the short 28:11 flag can't shrink this card and pull the label
+                  out of line with "100% Halal". */}
+              <div className="flex h-[3.6cqw] min-h-10.5 items-center justify-end gap-3">
                 <p className="text-right font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
                   Made in
                   <br />
                   <span className="font-bold">Qatar</span>
                 </p>
+                {/* Box carries the flag's official 28:11 proportion so the
+                    artwork fills it edge to edge. Height is driven by width at
+                    that fixed ratio, so the box is scaled up as a whole — the
+                    only way to make the flag taller without cropping away its
+                    white serrated band or stretching it out of proportion. */}
                 <div
-                  className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
-                  style={{ backgroundColor: GREEN_DARK, animationDelay: "1.5s" }}
+                  className="relative aspect-[28/11] w-[5.6cqw] min-w-16 shrink-0 overflow-hidden ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
                 >
-                  <Image src="/products/nuggets.webp" alt="" fill className="object-contain p-1" sizes="56px" />
+                  <Image src="/marks/qatar-flag.svg" alt="" fill className="object-cover" sizes="88px" unoptimized />
                 </div>
-              </div>
-            </div>
-
-            {/* right connector: a dot at the image → line drawn back under the card. */}
-            <div
-              className="pointer-events-none absolute right-[4%] top-[61%] z-40 flex items-center"
-              style={{ width: "30%" }}
-            >
-              <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
-              <div
-                className="hero-line relative h-px flex-1 overflow-visible bg-white/40"
-                style={{ ["--line-origin" as string]: "right", animationDelay: "1.05s" }}
-              >
-                <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" style={{ animationDelay: "1.8s" }} />
               </div>
             </div>
 
@@ -891,10 +873,11 @@ export default function HeroSection() {
             </div>
 
             {/* ---------- Foreground "Good." — gold, per-letter, sits in front
-               of the cluster and over the open panel on the right ---------- */}
+               of the cluster on the right. Shares "Real"'s top and font size so
+               the two read as one headline line; both watermarks likewise. ---------- */}
             <span
-              className="hero-better pointer-events-none absolute right-[4%] top-[37%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em]"
-              style={{ fontSize: "15cqmin", textShadow: "0 10px 34px rgba(0,0,0,0.4)" }}
+              className="hero-better pointer-events-none absolute right-[4%] top-[19%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em]"
+              style={{ fontSize: "13.5cqmin", textShadow: "0 10px 34px rgba(0,0,0,0.4)" }}
             >
               <Letters text="Good." base={0.55} />
             </span>
@@ -929,7 +912,10 @@ export default function HeroSection() {
 
             {/* ================ BOTTOM NAVY PENINSULA — CENTER CTA =============== */}
             <div className="hero-a-in absolute bottom-[2.5%] left-1/2 z-40 w-[38%] -translate-x-1/2 text-center" style={{ animationDelay: "1s" }}>
-              <p className="mb-3 font-medium text-white/90" style={{ fontSize: "clamp(11px, 0.95cqw, 15px)" }}>
+              {/* Collapses against the link's mt-2, so this margin alone sets the
+                 gap — and since the wrapper is bottom-anchored, raising it lifts
+                 the line without shifting the button. */}
+              <p className="mb-12 font-medium text-white/90" style={{ fontSize: "clamp(11px, 0.95cqw, 15px)" }}>
                 Bring home the restaurant experience — tap any pack to see what&apos;s inside.
               </p>
               <a

@@ -19,7 +19,15 @@ import { categoriesData } from "../data";
  * Category switches use a CSS "genie" transition: content collapses
  * upward to a point and pours back open. This is a transform + blur
  * approximation, not a true per-pixel mesh warp.
+ *
+ * The browsing UI below (header, category tabs, product cards) is currently
+ * hidden — Hero2 already carries a per-category way into the range, so this
+ * was a second pass at the same job. Only the wholesale CTA still renders.
+ * Flip SHOW_RANGE_BROWSER to restore it.
  */
+
+/** Header + category tabs + product grid. The CTA block renders regardless. */
+const SHOW_RANGE_BROWSER = false;
 
 interface RangeItem {
   name: string;
@@ -34,11 +42,11 @@ interface RangeCategory {
 
 const DATA = categoriesData as RangeCategory[];
 
-const NAVY = "#1E3A6E";
-const NAVY_DEEP = "#13233F";
-const GOLD = "#D6A83A";
-const CREAM = "#F4EEE1";
-const INK = "#1A1A1A";
+const NAVY = "#00538B";
+const NAVY_DEEP = "#0C3057";
+const GOLD = "#F9B418";
+const CREAM = "#FFFFFF";
+const INK = "#0C3057";
 
 // One radius value, reused everywhere, is the section's signature shape.
 const BLOB = "36px 36px 36px 8px";
@@ -129,6 +137,8 @@ export default function ExploreRange() {
       style={{ backgroundColor: CREAM, fontFamily: SYSTEM_FONT }}
     >
       <div className="w-full px-4 sm:px-8 lg:px-12">
+        {SHOW_RANGE_BROWSER && (
+        <>
         {/* ── Compact header row — no second hero block, just continues the cream ── */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6 mb-8">
           <div>
@@ -249,10 +259,12 @@ export default function ExploreRange() {
             </div>
           ))}
         </div>
+        </>
+        )}
 
         {/* ── CTA block ── */}
         <div
-          className="mt-10 px-8 py-10 sm:px-12 sm:py-12 flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left"
+          className="px-8 py-10 sm:px-12 sm:py-12 flex flex-col sm:flex-row items-center justify-between gap-8 text-center sm:text-left"
           style={{ backgroundColor: NAVY_DEEP, borderRadius: BLOB_LG }}
         >
           <div>

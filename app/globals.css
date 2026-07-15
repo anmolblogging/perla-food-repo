@@ -26,7 +26,7 @@ body {
 }
 
 /* ===== DNFI Factory sections (ported from the standalone design) ===== */
-::selection { background: #C9A227; color: #2A1712; }
+::selection { background: #F9B418; color: #0C3057; }
 @keyframes dnfi-drift { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
 @keyframes dnfi-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
 @keyframes dnfi-panel-in { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
@@ -34,8 +34,18 @@ body {
 @keyframes dnfi-glow-pulse { 0%, 100% { opacity: 0.5; transform: scale(0.94); } 50% { opacity: 0.9; transform: scale(1.04); } }
 @keyframes dnfi-flow-dot { 0% { left: -2%; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
 @keyframes dnfi-flow-dot-v { 0% { top: -4%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
-a.dnfi-link { color: #6E1F30; }
-a.dnfi-link:hover { color: #C9A227; }
+a.dnfi-link { color: #00538B; }
+a.dnfi-link:hover { color: #F9B418; }
+
+/* Manufacturing schematic: a gold carrier runs the rail while the live station
+   breathes — reusing dnfi-flow-dot/dnfi-glow-pulse, which were declared above
+   for this kind of line motion but never wired to anything. Gated on
+   no-preference, so opting out of motion leaves the schematic standing still
+   rather than hiding it. */
+@media (prefers-reduced-motion: no-preference) {
+  .mfg-carrier   { animation: dnfi-flow-dot 3.6s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  .mfg-node-live { animation: dnfi-glow-pulse 2.4s ease-in-out infinite; }
+}
 
 /* ============================================================
    Hero motion — entrance choreography, per-letter reveals, gold
@@ -47,7 +57,7 @@ a.dnfi-link:hover { color: #C9A227; }
 
 /* The gold "Better." letters: solid DNFI gold (reliable) with a soft
    glow that gently pulses for life. */
-.hero-better { color: #C9A227; }
+.hero-better { color: #F9B418; }
 
 /* Per-letter wrappers: inline-block so they can be transformed. */
 .hero-letter { display: inline-block; will-change: transform; }

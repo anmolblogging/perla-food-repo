@@ -21,11 +21,11 @@ import { categoriesData } from "../data";
  * against each category's id/label, with a default fallback.
  */
 
-const NAVY = "#1E3A6E";
-const NAVY_DEEP = "#13233F";
-const GOLD = "#D6A83A";
-const CREAM = "#F4EEE1";
-const INK = "#1A1A1A";
+const NAVY = "#00538B";
+const NAVY_DEEP = "#0C3057";
+const GOLD = "#F9B418";
+const CREAM = "#FFFFFF";
+const INK = "#0C3057";
 
 const BLOB = "36px 36px 36px 8px";
 

@@ -3,6 +3,14 @@
 import { CSSProperties, ReactNode, useEffect, useRef, useState } from "react";
 
 /**
+ * Read at call time, not module load: it has to be false during SSR, and a
+ * viewer can flip the OS setting mid-session.
+ */
+export const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
  * Parse a verbatim CSS declaration string (e.g. "padding: 16px; color: #fff")
  * into a React style object. Lets us paste the DNFI markup's inline styles
  * unchanged instead of hand-converting every property to camelCase.

@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
+import { categoriesData } from "./dnfi/data";
 
 /**
  * The pack is the hero. Perla's retail packshots are navy-and-gold with
@@ -27,9 +28,9 @@ import { ArrowRight } from "lucide-react";
  * revisits crossfade instantly with no refetch.
  */
 
-const NAVY = "#1E3A6E";
-const NAVY_DEEP = "#13233F";
-const GOLD = "#D6A83A";
+const NAVY = "#00538B";
+const NAVY_DEEP = "#0C3057";
+const GOLD = "#F9B418";
 
 // The asymmetric corner used across the site — soft, with one sharp bottom-left.
 const BLOB = "36px 36px 36px 8px";
@@ -38,6 +39,9 @@ const SYSTEM_FONT =
   '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
 
 const ROTATE_MS = 5000;
+
+// Orbit slots. Fixed so the badge nodes never unmount — see the orbit JSX.
+const MAX_BADGES = 4;
 
 interface Pack {
   id: string;
@@ -52,9 +56,22 @@ interface Pack {
   // under itself is noise, and inventing a slogan for them would be a lie.
   flash: string | null;
   protein: string;
-  weight: string;
-  pieces: string;
-  breast: string;
+  /** Protein badge label. The raw breast packs print "Per 500g" rather than a
+      per-serving basis, so the label can't be a shared constant. */
+  proteinLabel?: string;
+  /** null where the pack prints no net weight — the raw 500g breast packs show
+      "500g" only as the protein basis, which is not a net-weight claim. */
+  weight: string | null;
+  /** null for raw breast packs: no serving-piece count is printed (you portion
+      it yourself), so there is nothing to show. */
+  pieces: string | null;
+  /** null for raw breast packs, which print NO breast-meat claim at all — not
+      even without the "100%". Absence verified on the artwork, not assumed. */
+  breast: string | null;
+  /** Energy per 100g, read off the pack's traffic-light strip. */
+  energy: string;
+  /** id from categoriesData. Drives the vertical category menu. */
+  category: string;
 }
 
 // Ordered classics first, then the flavoured boxes.
@@ -72,6 +89,8 @@ const PACKS: Pack[] = [
     weight: "750g",
     pieces: "6",
     breast: "From chicken breast",
+    category: "nuggets",
+    energy: "204cal",
   },
   {
     id: "strips",
@@ -86,6 +105,8 @@ const PACKS: Pack[] = [
     weight: "750g",
     pieces: "4",
     breast: "100% from chicken breast",
+    category: "bites",
+    energy: "175cal",
   },
   {
     id: "bites",
@@ -100,6 +121,8 @@ const PACKS: Pack[] = [
     weight: "750g",
     pieces: "6",
     breast: "100% from chicken breast",
+    category: "bites",
+    energy: "173cal",
   },
   {
     id: "popcorn",
@@ -114,6 +137,8 @@ const PACKS: Pack[] = [
     weight: "750g",
     pieces: "15",
     breast: "From chicken breast",
+    category: "nuggets",
+    energy: "189cal",
   },
   {
     id: "fries",
@@ -128,6 +153,8 @@ const PACKS: Pack[] = [
     weight: "750g",
     pieces: "10",
     breast: "From chicken breast",
+    category: "bites",
+    energy: "211cal",
   },
   {
     id: "cheesy-strips",
@@ -142,6 +169,8 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "3",
     breast: "100% from chicken breast",
+    category: "cheese",
+    energy: "197cal",
   },
   {
     id: "cheesy-bites",
@@ -156,6 +185,8 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "5",
     breast: "100% from chicken breast",
+    category: "cheese",
+    energy: "210cal",
   },
   {
     id: "cheddar-jalapeno",
@@ -170,6 +201,8 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "5",
     breast: "100% from chicken breast",
+    category: "cheese",
+    energy: "198cal",
   },
   {
     id: "garlic-herbs",
@@ -184,6 +217,8 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "3",
     breast: "100% from chicken breast",
+    category: "marinated",
+    energy: "218cal",
   },
   {
     id: "peri-peri",
@@ -198,6 +233,8 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "5",
     breast: "100% from chicken breast",
+    category: "marinated",
+    energy: "192cal",
   },
   {
     id: "buffalo-bites",
@@ -212,6 +249,161 @@ const PACKS: Pack[] = [
     weight: "300g",
     pieces: "5",
     breast: "100% from chicken breast",
+    category: "marinated",
+    energy: "221cal",
+  },
+
+  // ── Fillets & Cubes — the raw "Just Cook" breast range ──────────────
+  // These print protein per 500g (not per serving), no piece count, and no
+  // breast-meat claim. Nulls below are verified absences, not gaps.
+  {
+    id: "breast-fillet",
+    name: "Chicken Breast Fillet",
+    short: "Breast fillet",
+    file: "/products/breast-fillet.webp",
+    w: 807,
+    h: 780,
+    accent: "#68A040",
+    flash: "Just cook",
+    protein: "110g",
+    proteinLabel: "Protein / 500g",
+    weight: null,
+    pieces: null,
+    breast: null,
+    category: "fillets",
+    energy: "98cal",
+  },
+  {
+    id: "breast-cubes",
+    name: "Chicken Breast Cubes",
+    short: "Breast cubes",
+    file: "/products/breast-cubes.webp",
+    w: 808,
+    h: 780,
+    accent: "#00A8D8",
+    flash: "Just cook",
+    protein: "110g",
+    proteinLabel: "Protein / 500g",
+    weight: null,
+    pieces: null,
+    breast: null,
+    category: "fillets",
+    energy: "98cal",
+  },
+  {
+    id: "breast-strips",
+    name: "Chicken Breast Strips",
+    short: "Breast strips",
+    file: "/products/breast-strips.webp",
+    w: 808,
+    h: 780,
+    accent: "#B82860",
+    flash: "Just cook",
+    protein: "110g",
+    proteinLabel: "Protein / 500g",
+    weight: null,
+    pieces: null,
+    breast: null,
+    category: "fillets",
+    energy: "98cal",
+  },
+  {
+    id: "tender-1kg",
+    name: "Tender Chicken Breast 1kg",
+    short: "Tender 1kg",
+    file: "/products/tender-1kg.webp",
+    w: 715,
+    h: 780,
+    accent: "#E06020",
+    flash: "Tender & juicy",
+    protein: "50g",
+    weight: "1kg",
+    pieces: "1",
+    breast: null,
+    category: "fillets",
+    energy: "98cal",
+  },
+  {
+    id: "tender-2kg",
+    name: "Tender Chicken Breast 2kg",
+    short: "Tender 2kg",
+    file: "/products/tender-2kg.webp",
+    w: 655,
+    h: 780,
+    accent: "#E06020",
+    flash: "Tender & juicy",
+    protein: "50g",
+    weight: "2kg",
+    pieces: "1",
+    breast: null,
+    category: "fillets",
+    energy: "98cal",
+  },
+
+  // ── Crispy Bites & Strips — breaded fillet + the "Zingero" hot line ──
+  {
+    id: "fillet",
+    name: "Chicken Fillet",
+    short: "Fillet",
+    file: "/products/fillet.webp",
+    w: 658,
+    h: 780,
+    accent: "#E06020",
+    flash: "Extra crispy",
+    protein: "39g",
+    weight: "750g",
+    pieces: "2",
+    breast: "100% from chicken breast",
+    category: "bites",
+    energy: "170cal",
+  },
+  {
+    id: "hot-fillet",
+    name: "Hot Chicken Fillet",
+    short: "Hot fillet",
+    file: "/products/hot-fillet.webp",
+    w: 657,
+    h: 780,
+    accent: "#C82020",
+    flash: "Zingero",
+    protein: "39g",
+    weight: "750g",
+    pieces: "2",
+    breast: "100% from chicken breast",
+    category: "bites",
+    energy: "171cal",
+  },
+  {
+    id: "hot-strips",
+    name: "Hot Chicken Strips",
+    short: "Hot strips",
+    file: "/products/hot-strips.webp",
+    w: 657,
+    h: 780,
+    accent: "#C82020",
+    flash: "Zingero",
+    protein: "36g",
+    weight: "750g",
+    pieces: "4",
+    breast: "100% from chicken breast",
+    category: "bites",
+    energy: "183cal",
+  },
+  {
+    id: "hot-bites",
+    name: "Hot Chicken Bites",
+    short: "Hot bites",
+    file: "/products/hot-bites.webp",
+    w: 657,
+    h: 780,
+    accent: "#C82020",
+    flash: "Zingero",
+    protein: "36g",
+    weight: "750g",
+    pieces: "6",
+    breast: "100% from chicken breast",
+    category: "bites",
+    energy: "173cal",
   },
   {
     id: "buffalo-fillet",
@@ -226,6 +418,8 @@ const PACKS: Pack[] = [
     weight: "350g",
     pieces: "2",
     breast: "100% from chicken breast",
+    category: "marinated",
+    energy: "221cal",
   },
 ];
 
@@ -233,26 +427,56 @@ const PACKS: Pack[] = [
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E\")";
 
+const packsIn = (categoryId: string) => PACKS.filter((p) => p.category === categoryId);
+
+// The menu is derived, not hand-written: a category only appears once it has a
+// real packshot behind it. That's why "Ready-to-Cook Classics" is absent — its
+// items (burgers, koftas, sausages) have no pack artwork. Drop the files into
+// public/products/, tag the packs, and the row appears on its own.
+const CATEGORIES = categoriesData.filter((c) => packsIn(c.id).length > 0);
+
+// The pack on stage at first paint — it carries `priority` for the LCP image.
+const INITIAL_PACK = packsIn(CATEGORIES[0].id)[0];
+
 export default function Hero2() {
-  const [activeIdx, setActiveIdx] = useState(0);
-  const [seen, setSeen] = useState<Set<string>>(() => new Set([PACKS[0].id]));
+  const [catId, setCatId] = useState(CATEGORIES[0].id);
+  const [activeId, setActiveId] = useState(INITIAL_PACK.id);
+  const [seen, setSeen] = useState<Set<string>>(() => new Set([INITIAL_PACK.id]));
   const [engaged, setEngaged] = useState(false);
 
   const railRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const active = PACKS[activeIdx];
+  const menuRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  const select = useCallback((idx: number, fromUser = true) => {
-    if (fromUser) setEngaged(true);
-    setActiveIdx(idx);
+  const visible = packsIn(catId);
+  const active = PACKS.find((p) => p.id === activeId) ?? visible[0];
+
+  const markSeen = (id: string) =>
     setSeen((prev) => {
-      if (prev.has(PACKS[idx].id)) return prev;
+      if (prev.has(id)) return prev;
       const next = new Set(prev);
-      next.add(PACKS[idx].id);
+      next.add(id);
       return next;
     });
+
+  const selectPack = useCallback((id: string) => {
+    setEngaged(true);
+    setActiveId(id);
+    markSeen(id);
   }, []);
 
-  // Auto-advance shows the breadth of the range without asking for a click, but
+  // Picking a category swaps the stage to that category's first pack, so the
+  // right side always answers the menu immediately.
+  const selectCategory = useCallback((id: string) => {
+    setEngaged(true);
+    setCatId(id);
+    const first = packsIn(id)[0];
+    if (first) {
+      setActiveId(first.id);
+      markSeen(first.id);
+    }
+  }, []);
+
+  // Auto-advance walks the current category without asking for a click, but
   // stops for good once the visitor takes over — and never runs for users who
   // asked for less motion.
   useEffect(() => {
@@ -260,36 +484,45 @@ export default function Hero2() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const id = setInterval(() => {
-      setActiveIdx((i) => {
-        const next = (i + 1) % PACKS.length;
-        setSeen((prev) => {
-          if (prev.has(PACKS[next].id)) return prev;
-          const copy = new Set(prev);
-          copy.add(PACKS[next].id);
-          return copy;
-        });
-        return next;
+      setActiveId((prev) => {
+        const list = packsIn(catId);
+        const i = list.findIndex((p) => p.id === prev);
+        const next = list[(i + 1) % list.length];
+        markSeen(next.id);
+        return next.id;
       });
     }, ROTATE_MS);
     return () => clearInterval(id);
-  }, [engaged]);
+  }, [engaged, catId]);
 
   const onRailKeyDown = (e: React.KeyboardEvent, idx: number) => {
     let next: number | null = null;
-    if (e.key === "ArrowRight") next = (idx + 1) % PACKS.length;
-    else if (e.key === "ArrowLeft") next = (idx - 1 + PACKS.length) % PACKS.length;
+    if (e.key === "ArrowRight") next = (idx + 1) % visible.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + visible.length) % visible.length;
     else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = PACKS.length - 1;
+    else if (e.key === "End") next = visible.length - 1;
     if (next === null) return;
     e.preventDefault();
     railRefs.current[next]?.focus();
-    select(next);
+    selectPack(visible[next].id);
+  };
+
+  const onMenuKeyDown = (e: React.KeyboardEvent, idx: number) => {
+    let next: number | null = null;
+    if (e.key === "ArrowDown") next = (idx + 1) % CATEGORIES.length;
+    else if (e.key === "ArrowUp") next = (idx - 1 + CATEGORIES.length) % CATEGORIES.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = CATEGORIES.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    menuRefs.current[next]?.focus();
+    selectCategory(CATEGORIES[next].id);
   };
 
   return (
     <section
       id="packs"
-      className="relative w-full overflow-hidden py-16 lg:py-24"
+      className="relative w-full overflow-hidden py-10 lg:py-14"
       style={{
         background: `radial-gradient(120% 100% at 15% 0%, ${NAVY} 0%, ${NAVY_DEEP} 70%)`,
         fontFamily: SYSTEM_FONT,
@@ -301,7 +534,9 @@ export default function Hero2() {
         style={{ backgroundImage: GRAIN }}
       />
 
-      <div className="relative w-full px-4 sm:px-8 lg:px-12 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-8 items-center">
+      {/* items-start, not items-center: the stage column is much taller than the
+          copy, so centring pushed the eyebrow ~115px down the panel. */}
+      <div className="relative w-full px-4 sm:px-8 lg:px-12 grid lg:grid-cols-[0.85fr_1.15fr] gap-12 lg:gap-8 items-start">
         {/* ── Left — brand promise, stable; only the spec row answers the stage ── */}
         <div>
           <span
@@ -323,81 +558,161 @@ export default function Hero2() {
             Made in Doha. Sealed at peak crisp. Golden in minutes.
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
-            <a
-              href="#contact"
-              className="group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-bold transition-transform duration-300 hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              style={{ backgroundColor: GOLD, color: NAVY_DEEP }}
-            >
-              Order now
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </a>
-            <a
-              href="#range"
-              className="inline-flex items-center rounded-full border border-white/25 px-7 py-3.5 text-sm font-bold text-white/90 transition-colors duration-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-            >
-              Explore the range
-            </a>
+          {/* Category menu — replaces the old "Explore the range" button, so each
+              row is a per-category way into the range rather than one generic
+              link. Labels come from categoriesData so they can't drift out of
+              sync with the tabs in the range section itself. */}
+          <div
+            role="tablist"
+            aria-orientation="vertical"
+            aria-label="Product categories"
+            className="mt-8 max-w-sm border-t border-white/10"
+          >
+            {CATEGORIES.map((cat, idx) => {
+              const isActive = cat.id === catId;
+              return (
+                <button
+                  key={cat.id}
+                  ref={(el) => {
+                    menuRefs.current[idx] = el;
+                  }}
+                  role="tab"
+                  aria-selected={isActive}
+                  tabIndex={isActive ? 0 : -1}
+                  onClick={() => selectCategory(cat.id)}
+                  onKeyDown={(e) => onMenuKeyDown(e, idx)}
+                  className="group flex w-full items-center gap-3 border-b border-white/10 py-3 text-left text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  style={{ color: isActive ? "#fff" : "rgba(255,255,255,0.55)" }}
+                >
+                  <span
+                    className="h-1.5 w-1.5 shrink-0 rounded-full transition-opacity duration-200 group-hover:opacity-100"
+                    style={{ backgroundColor: GOLD, opacity: isActive ? 1 : 0.3 }}
+                  />
+                  <span
+                    className={
+                      "transition-transform duration-200 group-hover:translate-x-1" +
+                      (isActive ? " translate-x-1" : "")
+                    }
+                  >
+                    {cat.label}
+                  </span>
+                  <ChevronRight
+                    className="ml-auto h-4 w-4 shrink-0 transition-all duration-200 group-hover:translate-x-0 group-hover:opacity-60"
+                    style={{
+                      opacity: isActive ? 0.6 : 0,
+                      transform: isActive ? "none" : "translateX(-4px)",
+                    }}
+                  />
+                </button>
+              );
+            })}
           </div>
 
-          {/* Live spec readout — every figure is printed on the selected pack. */}
-          <dl className="mt-10 flex items-start gap-5" aria-live="polite">
-            {[
-              { v: active.protein, k: "Protein", sub: "per serving" },
-              { v: active.weight, k: "Net weight", sub: "per pack" },
-              { v: active.pieces, k: "Pieces", sub: "per serving" },
-            ].map((stat, i) => (
-              <div key={stat.k} className={i > 0 ? "border-l border-white/15 pl-5" : ""}>
-                <dt className="sr-only">{`${stat.k} ${stat.sub}`}</dt>
-                <dd>
-                  <span
-                    key={`${active.id}-${stat.k}`}
-                    className="spec-value block whitespace-nowrap text-[26px] font-extrabold tracking-tight tabular-nums"
-                    style={{ color: GOLD }}
-                  >
-                    {stat.v}
-                  </span>
-                  <span className="mt-1 block whitespace-nowrap text-[13px] font-semibold text-white/70">
-                    {stat.k}
-                  </span>
-                  <span className="block whitespace-nowrap text-[12px] text-white/35">
-                    {stat.sub}
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-
-          <p className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-white/40">
+          {/* The protein / net weight / pieces readout now orbits the pack on the
+              stage, so it isn't repeated here. */}
+          <p className="mt-8 flex flex-wrap items-center gap-x-3 gap-y-2 text-[12px] text-white/40">
             <span>Halal certified</span>
             <span className="h-1 w-1 rounded-full bg-white/25" />
             <span>Qatari product</span>
-            <span className="h-1 w-1 rounded-full bg-white/25" />
-            <span>{active.breast}</span>
+            {/* The raw breast packs print no breast-meat claim at all, so there
+                is nothing truthful to show here for them. */}
+            {active.breast && (
+              <>
+                <span className="h-1 w-1 rounded-full bg-white/25" />
+                <span>{active.breast}</span>
+              </>
+            )}
           </p>
         </div>
 
         {/* ── Right — the stage ── */}
         <div>
-          <div className="relative flex h-[340px] items-center justify-center sm:h-[420px]">
+          <div className="relative flex h-[380px] items-center justify-center sm:h-[460px] xl:h-[560px]">
             {/* Ambient light, tinted by the selected pack's own band colour. */}
             <div
               aria-hidden
               className="pointer-events-none absolute h-[300px] w-[300px] rounded-full blur-[90px] transition-colors duration-700 ease-out sm:h-[380px] sm:w-[380px]"
               style={{ backgroundColor: active.accent, opacity: 0.45 }}
             />
-            <div
-              aria-hidden
-              className="pointer-events-none absolute h-[300px] w-[300px] rounded-full border sm:h-[400px] sm:w-[400px]"
-              style={{ borderColor: "rgba(255,255,255,0.07)" }}
-            />
 
-            {/* Plinth the pack stands on. */}
+            {/* Orbit — the faint ring is now a track. Three badges ride it, one
+                per printed figure. The track spins one way and each badge spins
+                back at the same rate, so the numbers stay upright the whole way
+                round instead of tumbling at the bottom of the circle. */}
             <div
-              aria-hidden
-              className="pointer-events-none absolute bottom-[64px] h-8 w-[58%] rounded-[50%] blur-md"
-              style={{ background: "radial-gradient(closest-side, rgba(0,0,0,0.6), transparent)" }}
-            />
+              className="orbit orbit-track pointer-events-none absolute rounded-full border"
+              style={{ borderColor: "rgba(255,255,255,0.07)" }}
+            >
+              {(() => {
+                // Built from what the pack actually prints. The raw breast range
+                // has no net weight and no piece count, so those badges drop
+                // rather than showing a blank — and the ring re-spaces itself.
+                const stats = [
+                  {
+                    v: active.protein,
+                    k: active.proteinLabel ?? "Protein",
+                    full: active.proteinLabel ? "protein per 500g" : "protein per serving",
+                  },
+                  active.weight && {
+                    v: active.weight,
+                    k: "Net weight",
+                    full: "net weight per pack",
+                  },
+                  active.pieces && {
+                    v: active.pieces,
+                    k: "Pieces",
+                    full: "pieces per serving",
+                  },
+                  { v: active.energy, k: "Energy / 100g", full: "energy per 100g" },
+                ].filter(Boolean) as { v: string; k: string; full: string }[];
+
+                // Always render MAX_BADGES slots, keyed by index, and hide the
+                // spares with opacity instead of unmounting them. A slot that
+                // unmounts restarts its counter-spin at 0° while the track is
+                // mid-rotation, which desyncs the pair and leaves the text
+                // permanently tilted. Persisting the nodes keeps them in phase;
+                // spacing still derives from the visible count.
+                return Array.from({ length: MAX_BADGES }).map((_, i) => {
+                  const stat = stats[i];
+                  const angle = stat ? (i * 360) / stats.length : 0;
+                  return (
+                <div
+                  key={i}
+                  className="orbit-node"
+                  aria-hidden={!stat}
+                  style={
+                    {
+                      ["--angle" as string]: `${angle}deg`,
+                      opacity: stat ? 1 : 0,
+                    } as React.CSSProperties
+                  }
+                >
+                  <div className="orbit-counter h-full w-full">
+                    <div
+                      className="orbit-tilt flex h-full w-full flex-col items-center justify-center rounded-full border border-white/10 text-center backdrop-blur-sm"
+                      style={{ backgroundColor: `${NAVY_DEEP}D9` }}
+                    >
+                      <span className="sr-only">{stat ? `${stat.v} ${stat.full}` : ""}</span>
+                      <span
+                        aria-hidden
+                        className="text-[11px] font-extrabold leading-none tracking-tight tabular-nums sm:text-[13px]"
+                        style={{ color: GOLD }}
+                      >
+                        {stat?.v}
+                      </span>
+                      <span
+                        aria-hidden
+                        className="mt-1 px-1 text-[7px] font-semibold uppercase leading-tight tracking-wide text-white/45 sm:text-[8px]"
+                      >
+                        {stat?.k}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                  );
+                });
+              })()}
+            </div>
 
             {seen.has(active.id) &&
               PACKS.filter((p) => seen.has(p.id)).map((pack) => {
@@ -405,7 +720,7 @@ export default function Hero2() {
                 return (
                   <div
                     key={pack.id}
-                    className="absolute bottom-[70px] transition-[opacity,transform] duration-500 ease-out"
+                    className="absolute transition-[opacity,transform] duration-500 ease-out"
                     style={{
                       opacity: isActive ? 1 : 0,
                       transform: isActive ? "scale(1)" : "scale(0.92)",
@@ -413,14 +728,23 @@ export default function Hero2() {
                       zIndex: isActive ? 2 : 1,
                     }}
                   >
+                    {/* Plinth rides with the pack now that the pack is centred in
+                        the stage rather than pinned to its bottom. */}
+                    <div
+                      aria-hidden
+                      className="pointer-events-none absolute left-1/2 top-full h-7 w-[74%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] blur-md"
+                      style={{
+                        background: "radial-gradient(closest-side, rgba(0,0,0,0.6), transparent)",
+                      }}
+                    />
                     <Image
                       src={pack.file}
                       alt={isActive ? `${pack.name} — ${pack.weight} pack` : ""}
                       width={pack.w}
                       height={pack.h}
-                      priority={pack.id === PACKS[0].id}
+                      priority={pack.id === INITIAL_PACK.id}
                       sizes="(max-width: 640px) 60vw, 420px"
-                      className="h-[260px] w-auto sm:h-[330px]"
+                      className="h-[220px] w-auto sm:h-[280px] xl:h-[330px]"
                       style={{ filter: "drop-shadow(0 34px 46px rgba(0,0,0,0.55))" }}
                     />
                     {/* Reflection: only the first sliver of the flip, or it reads
@@ -440,7 +764,7 @@ export default function Hero2() {
                         width={pack.w}
                         height={pack.h}
                         sizes="(max-width: 640px) 60vw, 420px"
-                        className="h-[260px] w-auto -scale-y-100 sm:h-[330px]"
+                        className="h-[220px] w-auto -scale-y-100 sm:h-[280px] xl:h-[330px]"
                       />
                     </div>
                   </div>
@@ -471,27 +795,25 @@ export default function Hero2() {
             </div>
           </div>
 
-          {/* ── The collection ── a grid, not a scroller: twelve packs is the
-              whole range, and seeing it complete is the point. */}
+          {/* ── The collection ── only the selected category's packs. Left
+              aligned rather than stretched: category sizes differ (1–3 packs),
+              and stretching would resize every tile as you switch. */}
           <div
-            role="tablist"
-            aria-label="Perla products"
-            className="mt-8 grid grid-cols-4 gap-2 sm:grid-cols-6 sm:gap-2.5"
+            aria-label={`${CATEGORIES.find((c) => c.id === catId)?.label} products`}
+            className="mt-8 flex flex-wrap gap-2 sm:gap-2.5"
           >
-            {PACKS.map((pack, idx) => {
-              const isActive = idx === activeIdx;
+            {visible.map((pack, idx) => {
+              const isActive = pack.id === active.id;
               return (
                 <button
                   key={pack.id}
                   ref={(el) => {
                     railRefs.current[idx] = el;
                   }}
-                  role="tab"
-                  aria-selected={isActive}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => select(idx)}
+                  aria-pressed={isActive}
+                  onClick={() => selectPack(pack.id)}
                   onKeyDown={(e) => onRailKeyDown(e, idx)}
-                  className="group relative flex flex-col items-center gap-1.5 px-1 pb-2.5 pt-3 transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2"
+                  className="group relative flex w-[104px] flex-col items-center gap-1.5 px-1 pb-2.5 pt-3 transition-all duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 sm:w-[120px]"
                   style={{
                     borderRadius: BLOB,
                     backgroundColor: isActive ? "rgba(255,255,255,0.10)" : "rgba(255,255,255,0.03)",
@@ -530,6 +852,67 @@ export default function Hero2() {
           -ms-overflow-style: none;
           scrollbar-width: none;
         }
+        /* --r is the orbit radius, --bs the badge diameter. The ring must clear
+           the pack's half-width or the badges collide with the artwork, and the
+           stage must be tall enough for --r + --bs/2 either side. */
+        .orbit {
+          --r: 150px;
+          --bs: 46px;
+          width: calc(var(--r) * 2);
+          height: calc(var(--r) * 2);
+        }
+        @media (min-width: 640px) {
+          .orbit {
+            --r: 190px;
+            --bs: 56px;
+          }
+        }
+        @media (min-width: 1280px) {
+          .orbit {
+            --r: 230px;
+            /* 78, not 72: "Energy / 100g" is the longest label and needs the
+               extra width. Still clears the pack (230 - 39 = 191 > half-width). */
+            --bs: 78px;
+          }
+        }
+
+        /* rotate(--angle) spaces the badges round the ring; translateY lifts them
+           onto the circumference. .orbit-tilt undoes that static angle and
+           .orbit-counter undoes the track's spin, so the net rotation on the text
+           is always zero — upright at every point of the orbit. */
+        .orbit-node {
+          position: absolute;
+          left: 50%;
+          top: 50%;
+          width: var(--bs);
+          height: var(--bs);
+          margin-left: calc(var(--bs) / -2);
+          margin-top: calc(var(--bs) / -2);
+          transform: rotate(var(--angle)) translateY(calc(var(--r) * -1));
+        }
+        .orbit-tilt {
+          transform: rotate(calc(var(--angle) * -1));
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+          .orbit-track {
+            animation: orbitSpin 34s linear infinite;
+          }
+          .orbit-counter {
+            animation: orbitSpinBack 34s linear infinite;
+          }
+        }
+        @keyframes orbitSpin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+        @keyframes orbitSpinBack {
+          to {
+            transform: rotate(-360deg);
+          }
+        }
+
         /* Keyed on the pack id, so a swap replays the rise on every readout. */
         .spec-value {
           animation: specIn 420ms cubic-bezier(0.16, 1, 0.3, 1) both;

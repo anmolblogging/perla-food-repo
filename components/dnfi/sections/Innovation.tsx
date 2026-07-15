@@ -1,13 +1,44 @@
 "use client";
 
 import { ScrollReveal } from "../util";
-import { innovationTagsData } from "../data";
+import { innovationTagsData, innovationShortsData } from "../data";
+
+/**
+ * A Short in a phone shell. The bezel is the padding on the frame, so the
+ * screen keeps a true 9:16 Shorts aspect and the iframe never letterboxes.
+ * No notch overlay — the embed paints its own title/channel bar up there.
+ */
+function ShortPhone({
+  id,
+  title,
+  className = "",
+}: {
+  id: string;
+  title: string;
+  className?: string;
+}) {
+  return (
+    <div
+      className={`relative flex flex-col rounded-[2.2rem] bg-[#0C3057] p-[7px] shadow-[0_22px_50px_-12px_rgba(12,48,87,0.45)] ring-1 ring-[#0C3057]/10 ${className}`}
+    >
+      <div className="relative aspect-[9/16] w-full overflow-hidden rounded-[1.75rem] bg-black">
+        <iframe
+          src={`https://www.youtube.com/embed/${id}?playsinline=1&rel=0&modestbranding=1`}
+          title={title}
+          className="absolute inset-0 h-full w-full border-0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowFullScreen
+        />
+      </div>
+    </div>
+  );
+}
 
 export default function Innovation() {
   return (
-    <section id="innovation" className="w-full bg-[#F4EBDC] py-24 md:py-32 relative overflow-hidden font-sans border-t border-[#2A1712]/5">
+    <section id="innovation" className="w-full bg-[#FFFFFF] py-24 md:py-32 relative overflow-hidden font-sans border-t border-[#0C3057]/5">
       {/* Background Watermark */}
-      <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 select-none pointer-events-none font-serif text-[24vw] text-[#0F3C6D]/[0.015] leading-none z-0">
+      <div className="absolute top-0 right-0 translate-x-12 -translate-y-12 select-none pointer-events-none font-serif text-[24vw] text-[#00538B]/[0.015] leading-none z-0">
         الابتكار
       </div>
 
@@ -18,46 +49,38 @@ export default function Innovation() {
 
           {/* Left Column: Content */}
           <div>
-            <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#0F3C6D] block mb-[18px] uppercase">
+            <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#00538B] block mb-[18px] uppercase">
               INNOVATION · الابتكار
             </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#2A1712] tracking-tight leading-[1.14] mb-6">
+            <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.14] mb-6">
               Restaurant recipes,<br />engineered for the freezer.
             </h2>
-            <p className="text-sm md:text-base text-[#5A453C]/85 leading-[1.65] mb-7">
+            <p className="text-sm md:text-base text-[#0C3057]/85 leading-[1.65] mb-7">
               Our development kitchen tests every flavor the way a chef would—then our line engineers rebuild it so it survives freezing, shipping, and reheating without losing what made it good in the first place.
             </p>
 
             <div className="flex flex-wrap gap-7">
               {innovationTagsData.map((tag) => (
-                <div key={tag} className="flex items-center gap-2 text-[13px] font-bold text-[#0F3C6D]">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#FFBA00] shrink-0" />
+                <div key={tag} className="flex items-center gap-2 text-[13px] font-bold text-[#00538B]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F9B418] shrink-0" />
                   {tag}
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right Column: Staggered portrait photo slots */}
-          <ScrollReveal delay={0.15} className="grid grid-cols-2 gap-[18px]">
-            <div
-              className="aspect-[3/4] rounded-3xl lg:mt-[50px] flex items-center justify-center p-3 text-center font-mono text-[11px] tracking-wider text-[#0F3C6D]/50"
-              style={{
-                background:
-                  "repeating-linear-gradient(135deg, #EFE3CF, #EFE3CF 12px, #E4D5BC 12px, #E4D5BC 24px)",
-              }}
-            >
-              [ TEST KITCHEN PHOTO ]
-            </div>
-            <div
-              className="aspect-[3/4] rounded-3xl flex items-center justify-center p-3 text-center font-mono text-[11px] tracking-wider text-[#0F3C6D]/50"
-              style={{
-                background:
-                  "repeating-linear-gradient(135deg, #E4D5BC, #E4D5BC 12px, #D8C7A9 12px, #D8C7A9 24px)",
-              }}
-            >
-              [ FLAVOR TESTING PHOTO ]
-            </div>
+          {/* Right Column: Staggered Shorts, each in a phone shell. items-start
+              keeps each frame at its screen's height — stretching the row (the
+              default) would grow the frame below the 9:16 screen as a dead gap. */}
+          <ScrollReveal delay={0.15} className="grid grid-cols-2 items-start gap-[18px] sm:gap-[26px]">
+            {innovationShortsData.map((short, idx) => (
+              <ShortPhone
+                key={short.id}
+                id={short.id}
+                title={short.title}
+                className={idx === 0 ? "lg:mt-[50px]" : ""}
+              />
+            ))}
           </ScrollReveal>
 
         </div>
