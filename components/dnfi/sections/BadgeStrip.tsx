@@ -127,7 +127,7 @@ export default function BadgeStrip() {
   }, []);
 
   return (
-    <div ref={ref} className="relative overflow-hidden bg-[#00538B] py-16 px-8 border-b border-white/5">
+    <div ref={ref} className="relative overflow-hidden bg-[#00538B] py-14 px-8 border-b border-white/5">
       {/* Depth in three passes: a centre bloom lifts the band off flat, a navy
           floor grounds it, and a gold haze puts the accent in the field itself
           rather than only in the text. */}

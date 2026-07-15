@@ -20,7 +20,7 @@ const GREEN = "#00538B"; // panel — brand navy
 const GREEN_DARK = "#0C3057"; // drawer + thumbnail backing
 const YELLOW = "#F9B418"; // accent — brand gold
 const INK = "#0C3057";
-const CREAM = "#FFFFFF";
+const CREAM = "#FFFFFF"; // matches Products bg for seamless flow
 const DISPLAY = "'Poppins', ui-sans-serif, system-ui, sans-serif";
 
 /** Distance packs travel from off-stage. vmax keeps them clear of any viewport. */
@@ -521,7 +521,7 @@ export default function HeroSection() {
   return (
     <>
       {/* ===================== MOBILE VERSION ===================== */}
-      <section className="md:hidden relative w-full bg-white overflow-hidden">
+      <section className="md:hidden relative w-full  bg-white overflow-hidden">
         <div className="relative w-full px-4 py-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6 gap-1.5">
@@ -657,7 +657,7 @@ export default function HeroSection() {
       {/* ===================== DESKTOP VERSION ===================== */}
       <section
         ref={rootRef}
-        className="hidden md:block relative w-full overflow-hidden"
+        className="hidden md:block relative mt-8 w-full overflow-hidden"
         style={{
           height: "100dvh",
           backgroundColor: CREAM,
@@ -673,14 +673,14 @@ export default function HeroSection() {
               <path
                 d={
                   "M0,0 L1,0 L1,0.59 " +
-                  "Q1,0.62 0.97,0.62 L0.895,0.62 " +
-                  "Q0.85,0.62 0.824,0.663 L0.703,0.862 " +
-                  "Q0.68,0.9 0.68,0.93 L0.68,0.945 " +
-                  "Q0.68,0.97 0.65,0.97 L0.35,0.97 " +
-                  "Q0.32,0.97 0.32,0.945 L0.32,0.93 " +
-                  "Q0.32,0.9 0.297,0.862 L0.176,0.663 " +
-                  "Q0.15,0.62 0.105,0.62 L0.03,0.62 " +
-                  "Q0,0.62 0,0.59 Z"
+                  "C1,0.605 0.985,0.62 0.97,0.62 L0.895,0.62 " +
+                  "C0.865,0.62 0.835,0.64 0.824,0.663 L0.703,0.862 " +
+                  "C0.685,0.89 0.68,0.91 0.68,0.93 L0.68,0.945 " +
+                  "C0.68,0.958 0.668,0.97 0.65,0.97 L0.35,0.97 " +
+                  "C0.332,0.97 0.32,0.958 0.32,0.945 L0.32,0.93 " +
+                  "C0.32,0.91 0.315,0.89 0.297,0.862 L0.176,0.663 " +
+                  "C0.165,0.64 0.135,0.62 0.105,0.62 L0.03,0.62 " +
+                  "C0.015,0.62 0,0.605 0,0.59 Z"
                 }
               />
             </clipPath>
@@ -694,7 +694,7 @@ export default function HeroSection() {
           <div
             className="relative h-full w-full overflow-hidden"
             style={{
-              borderRadius: "clamp(20px, 3vw, 40px)",
+              borderRadius: 32,
               backgroundColor: CREAM,
               containerType: "size",
               fontFamily: DISPLAY,
@@ -920,7 +920,7 @@ export default function HeroSection() {
               </p>
               <a
                 href="#range"
-                className="mt-2 -mb-12 hero-sheen group inline-flex items-center gap-2 rounded-full px-7 py-3 font-bold tracking-[0.08em] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg"
+                className="mt-2 -mb-12 hero-sheen group inline-flex items-center gap-2 rounded-full px-7 py-3 font-bold tracking-[0.08em] transition-all duration-300 ease-out hover:-translate-y-0.5"
                 style={{ backgroundColor: CREAM, color: GREEN, fontSize: "clamp(10px, 0.82cqw, 13px)" }}
               >
                 EXPLORE THE RANGE

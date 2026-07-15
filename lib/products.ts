@@ -51,7 +51,7 @@ export const PRODUCTS: Product[] = [
     energy: "192cal",
     accent: "#E8472B",
     family: "flavours",
-    desc: "Whole breast bites in a peri peri crumb — citrus-forward, properly hot, and built for dipping.",
+    desc: "Tender, hand-cut chicken breast bites coated in our signature peri peri breadcrumbs. Zesty citrus notes paired with a bold chili kick, perfect for quick air-frying.",
   },
   {
     id: "buffalo-bites",
@@ -66,7 +66,7 @@ export const PRODUCTS: Product[] = [
     energy: "221cal",
     accent: "#9B2226",
     family: "flavours",
-    desc: "A tangy buffalo coat with a slow, building heat. Bite-sized, breaded, freezer to fryer.",
+    desc: "Spicy, bite-sized chicken breast bites tossed in a tangy American-style buffalo crumb. Delivers a slow, satisfying heat and crisp exterior. Best served with cool ranch dip.",
   },
   {
     id: "buffalo-fillet",
@@ -81,7 +81,7 @@ export const PRODUCTS: Product[] = [
     energy: "221cal",
     accent: "#9B2226",
     family: "flavours",
-    desc: "Two full buffalo-spiced fillets — the burger-builder of the range, sized for a bun.",
+    desc: "Thick, premium chicken breast fillets infused with our wild buffalo spice recipe. Specially sized and shaped to build the ultimate restaurant-style hot chicken burger at home.",
   },
   {
     id: "cheddar-jalapeno-bites",
@@ -96,7 +96,7 @@ export const PRODUCTS: Product[] = [
     energy: "198cal",
     accent: "#7AB648",
     family: "flavours",
-    desc: "Molten cheddar and jalapeño folded through breast meat. The highest protein in the range.",
+    desc: "Premium chicken breast bites stuffed with a creamy blend of real cheddar cheese and diced jalapeño peppers. Rich, mildly spicy, and packed with high protein value.",
   },
   {
     id: "cheesy-bites",
@@ -111,7 +111,7 @@ export const PRODUCTS: Product[] = [
     energy: "210cal",
     accent: "#EFA92B",
     family: "flavours",
-    desc: "A real cheese core that pulls on the first bite, wrapped in a golden crumb.",
+    desc: "Golden, crispy breast bites featuring a delicious cheese core that melts beautifully upon cooking. A kid-friendly snack that goes from freezer to table in minutes.",
   },
   {
     id: "cheesy-strips",
@@ -126,7 +126,7 @@ export const PRODUCTS: Product[] = [
     energy: "197cal",
     accent: "#F0B429",
     family: "flavours",
-    desc: "Long breast strips with cheese through the middle — wrap them, stack them, share them.",
+    desc: "Long, tender strips of chicken breast layered with melted cheese inside a crispy golden coating. Ideal for making premium wraps, sliders, or sharing platters.",
   },
   {
     id: "garlic-herbs-strips",
@@ -141,7 +141,7 @@ export const PRODUCTS: Product[] = [
     energy: "218cal",
     accent: "#8CC63F",
     family: "flavours",
-    desc: "Roasted garlic and green herbs in the crumb. The quiet one — no heat, all savour.",
+    desc: "Juicy chicken breast strips seasoned with roasted garlic, cracked black pepper, and garden herbs. Mild, savory flavor profile designed for the whole family to enjoy.",
   },
 
   // ── Classics — 750g pouches ──────────────────────────────────────
@@ -158,7 +158,7 @@ export const PRODUCTS: Product[] = [
     energy: "204cal",
     accent: "#F26A21",
     family: "classics",
-    desc: "The one the kids ask for by name. Golden, crispy, and gone in minutes.",
+    desc: "Our signature extra-crispy chicken nuggets made from tender chicken breast. A timeless classic prepared with zero artificial colorings and certified Zabiha Halal assurance.",
   },
   {
     id: "popcorn",
@@ -173,7 +173,7 @@ export const PRODUCTS: Product[] = [
     energy: "189cal",
     accent: "#F26A21",
     family: "classics",
-    desc: "Fifteen pieces a serving — the snack that turns a film into an occasion.",
+    desc: "Fun, bite-sized chicken popcorn poppers with a light and crunchy breadcrumb coating. The ultimate snack for family movie nights, school lunches, or party hosting.",
   },
   {
     id: "fries",
@@ -188,7 +188,7 @@ export const PRODUCTS: Product[] = [
     energy: "211cal",
     accent: "#F26A21",
     family: "classics",
-    desc: "Skinny, crunchy chicken fries. Ten to a serving, built for a dip in each hand.",
+    desc: "Skinny, fun-shaped chicken breast fries designed for maximum crunch and dipping. Perfectly spiced and portioned, making them a fun side dish or quick afternoon bite.",
   },
   {
     id: "strips",
@@ -203,7 +203,7 @@ export const PRODUCTS: Product[] = [
     energy: "175cal",
     accent: "#F26A21",
     family: "classics",
-    desc: "36g of protein a serving and the lightest energy of the classics. The gym bag favourite.",
+    desc: "Thick-cut chicken breast strips offering an incredible crunch and robust natural flavor. Highly nutritious, high in protein, and oven-bake friendly for a lighter meal.",
   },
   {
     id: "bites",
@@ -218,7 +218,7 @@ export const PRODUCTS: Product[] = [
     energy: "173cal",
     accent: "#F26A21",
     family: "classics",
-    desc: "Plain, honest breast-meat bites. Season them your way, or don't — they hold up either way.",
+    desc: "All-natural, lightly seasoned chicken breast bites highlighting our premium meat quality. A versatile product ready to be tossed in your favorite homemade sauces.",
   },
 ];
 

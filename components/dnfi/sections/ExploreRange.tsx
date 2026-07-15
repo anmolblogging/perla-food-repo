@@ -21,7 +21,7 @@ import { categoriesData } from "../data";
  * approximation, not a true per-pixel mesh warp.
  *
  * The browsing UI below (header, category tabs, product cards) is currently
- * hidden — Hero2 already carries a per-category way into the range, so this
+ * hidden — Products already carries a per-category way into the range, so this
  * was a second pass at the same job. Only the wholesale CTA still renders.
  * Flip SHOW_RANGE_BROWSER to restore it.
  */
@@ -53,7 +53,7 @@ const BLOB = "36px 36px 36px 8px";
 const BLOB_LG = "48px 48px 48px 12px";
 
 const SYSTEM_FONT =
-  '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+  "'Poppins', sans-serif";
 
 type Phase = "idle" | "exit" | "enter";
 
@@ -64,7 +64,7 @@ export default function ExploreRange() {
   const [revealed, setRevealed] = useState(false);
 
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
+  const sectionRef = useRef<HTMLDivElement | null>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const currentIndex = Math.max(0, DATA.findIndex((c) => c.id === displayId));
@@ -129,13 +129,17 @@ export default function ExploreRange() {
 
   return (
     <section
-      ref={sectionRef}
-      className={
-        "w-full py-14 lg:py-20 transition-opacity duration-700 ease-out" +
-        (revealed ? " opacity-100" : " opacity-0")
-      }
-      style={{ backgroundColor: CREAM, fontFamily: SYSTEM_FONT }}
+      className="w-full bg-white"
+      style={{ padding: "clamp(8px, 1.1vw, 14px)", paddingTop: 0 }}
     >
+      <div
+        ref={sectionRef}
+        className={
+          "w-full pb-14 transition-opacity duration-700 ease-out rounded-[32px]" +
+          (revealed ? " opacity-100" : " opacity-0")
+        }
+        style={{ backgroundColor: CREAM, fontFamily: SYSTEM_FONT }}
+      >
       <div className="w-full px-4 sm:px-8 lg:px-12">
         {SHOW_RANGE_BROWSER && (
         <>
@@ -335,6 +339,7 @@ export default function ExploreRange() {
           }
         }
       `}</style>
+      </div>
     </section>
   );
 }

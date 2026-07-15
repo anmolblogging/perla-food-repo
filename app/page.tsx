@@ -1,5 +1,5 @@
 import Hero from '@/components/Hero' ;
-import Hero2 from '@/components/Hero2' ;
+import Products from '@/components/Products' ;
 import Nav from '@/components/dnfi/Nav';
 import Ticker from '@/components/dnfi/sections/Ticker';
 import ExploreRange from '@/components/dnfi/sections/ExploreRange';
@@ -9,6 +9,7 @@ import Manufacturing from '@/components/dnfi/sections/Manufacturing';
 import QualityAssurance from '@/components/dnfi/sections/QualityAssurance';
 import Innovation from '@/components/dnfi/sections/Innovation';
 import Contact from '@/components/dnfi/sections/Contact';
+import Footer from '@/components/dnfi/sections/Footer';
 
 export default function Home() {
   return (
@@ -20,7 +21,7 @@ export default function Home() {
         <Nav />
       </div>
       <Hero/>
-      <Hero2 />
+      <Products />
       <ExploreRange />
       <Heritage />
       <BadgeStrip />
@@ -28,6 +29,7 @@ export default function Home() {
       <QualityAssurance />
       <Innovation />
       <Contact />
+      <Footer />
     </div>
   );
 }

@@ -19,10 +19,25 @@
   }
 }
 
+body, *, html, button, input, select, textarea, div, p, span, h1, h2, h3, h4, h5, h6, a, li, ul {
+  font-family: 'Poppins', sans-serif !important;
+  font-style: normal !important;
+  font-weight: 300 !important;
+}
+
+h1, h2, h3, h4, h5, h6, strong, b,
+.font-bold, .font-extrabold, .font-semibold, .font-black {
+  font-family: 'Poppins', sans-serif !important;
+  font-weight: 500 !important;
+}
+
+.font-serif, .font-mono, .font-sans {
+  font-family: 'Poppins', sans-serif !important;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
 }
 
 /* ===== DNFI Factory sections (ported from the standalone design) ===== */
