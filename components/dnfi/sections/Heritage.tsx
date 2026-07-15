@@ -72,9 +72,9 @@ export default function Heritage() {
 
         {/* Premium Browser Mockup YouTube Video Embed */}
         <ScrollReveal delay={0.12}>
-          <div className="w-full bg-[#0A294A] border border-white/10 rounded-3xl overflow-hidden shadow-2xl mb-12">
+          <div className="w-full max-w-[1180px] mx-auto md:h-[450px] flex flex-col bg-[#0A294A] border border-white/10 rounded-3xl overflow-hidden shadow-2xl mb-12">
             {/* Header bar */}
-            <div className="px-6 py-4 border-b border-white/10 flex justify-between items-center bg-white/[0.01]">
+            <div className="shrink-0 px-6 py-4 border-b border-white/10 flex justify-between items-center bg-white/[0.01]">
               <div className="flex gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
                 <span className="w-2.5 h-2.5 rounded-full bg-white/20" />
@@ -85,8 +85,8 @@ export default function Heritage() {
               </span>
             </div>
 
-            {/* Responsive aspect ratio video wrapper */}
-            <div className="relative aspect-[16/9] w-full">
+            {/* 16:9 on mobile; on md+ the card is pinned to the reference 450px block height */}
+            <div className="relative w-full aspect-[16/9] md:aspect-auto md:flex-1">
               <iframe
                 src="https://www.youtube.com/embed/MXnGTwz9ZIU"
                 title="DNFI Processing Facility Video"

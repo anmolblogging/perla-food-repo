@@ -2,17 +2,33 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Phone, ArrowRight, Play } from "lucide-react";
+import { Phone, ArrowRight, Play, X } from "lucide-react";
+import { PRODUCTS, SLOTS, type Product } from "@/lib/products";
 
+/**
+ * The centre of the hero is a 360° pack assembly: on load every pack in the
+ * catalogue flies in from its own bearing around a full circle and settles
+ * into a two-arc fan — 750g pouches in a small high back arc, 300g cartons in
+ * a larger low front arc that overlaps them. Clicking a pack opens a detail
+ * drawer *below* the hero (see ProductDrawer) and scrolls it into view.
+ *
+ * The shell around it — cream frame, notched navy panel, gold accent, and the
+ * bottom-left/bottom-right cream zones — is deliberately unchanged.
+ */
 
-
-const HERO_IMAGE_SRC = "/hero-meat.png"; // Natuarl ham + charcuterie cut-out (transparent PNG)
-const GREEN = "#0F3C6D"; // panel — Brand blue
-const GREEN_DARK = "#0A294A"; // thumbnail card backing — darker navy
-const YELLOW = "#FFBA00"; // accent — Brand yellow
-const INK = "#2A1712"; // dark ink text
-const CREAM = "#F4EBDC"; // frame + base, matches the site background
+const GREEN = "#0F3C6D"; // panel — brand navy
+const GREEN_DARK = "#0A294A"; // drawer + thumbnail backing
+const YELLOW = "#FFBA00"; // accent — brand gold
+const INK = "#2A1712";
+const CREAM = "#F4EBDC";
 const DISPLAY = "'Poppins', ui-sans-serif, system-ui, sans-serif";
+
+/** Distance packs travel from off-stage. vmax keeps them clear of any viewport. */
+const ENTER_RADIUS = 85;
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function LinkedInIcon({ className }: { className?: string }) {
   return (
@@ -69,108 +85,336 @@ const PARTICLES: Array<{
   ];
 
 // ============================================================
-// Hero-meat polymap — 4 regions the user hand-traced over
-// hero-meat.png. The image native size is ~1280×1180 so we use
-// viewBox="0 0 1280 1180". Each piece starts off-screen and flies
-// in to its natural position on mount.
+// Pack cluster — the 360° assembly
 // ============================================================
-const MEAT_VIEWBOX_W = 1280;
-const MEAT_VIEWBOX_H = 1180;
 
-const MEAT_PIECES: {
-  id: string;
-  label: string;
-  sub: string;
-  badge: string;
-  desc: string;
-  points: string;
-  from: { x: number; y: number; r: number };
-}[] = [
-    {
-      id: "main",
-      label: "Premium Natuarl Ham",
-      sub: "Whole Glazed Cut",
-      badge: "Best Seller",
-      desc: "Slow-roasted over hickory with a honey-spice glaze. Natuarl certified, hand-trimmed for perfect marbling and a tender, juicy finish.",
-      points:
-        "178,658,178,635,191,622,212,621,230,621,230,612,220,605,213,592,207,586,207,566,211,546,222,541,230,538,230,523,227,508,227,499,239,491,247,483,245,472,242,451,239,434,245,419,255,414,267,412,282,418,298,425,310,436,317,416,319,391,325,368,328,346,338,325,346,304,357,271,374,264,395,259,417,259,419,231,420,211,432,200,441,189,466,172,487,162,518,155,621,159,690,176,741,181,770,190,800,196,853,206,890,221,922,238,952,257,971,275,1002,318,1014,335,1032,365,1053,406,1069,446,1085,482,1101,527,1103,540,925,575,198,669,237,701,268,723,306,748,344,775,383,799,406,809,419,791,427,773,449,770,488,774,540,796,567,818,590,838,618,834,647,809,682,786,713,767,734,758,741,698,750,705,748,739,773,719,782,675,779,658,793,676,799,667,791,640,807,663,819,666,820,648,830,664,839,663,850,675,864,649,890,627,925,610,963,601,1008,605,1037,620,1052,631,1087,639,1114,643,1150,643,1189,648,1206,632,1213,604,1210,579,1194,562,1174,548,1140,543,343,655,221,688,1079,459,1135,586,1164,610,1113,547,194,666,348,726,198,669",
-      from: { x: 0, y: -900, r: -8 },
-    },
-    {
-      id: "salami",
-      label: "Artisanal Salami",
-      sub: "Dry-Cured Sausage",
-      badge: "Fan Favourite",
-      desc: "Air-dried for 6 weeks with a blend of black pepper, fennel & smoked paprika. No nitrates added, ",
-      points:
-        "168,647,117,639,92,641,85,651,65,661,48,696,48,726,59,754,65,766,73,776,89,799,136,852,182,898,238,949,254,958,277,940,318,913,368,902,386,902,392,852,378,816,344,776,386,893,443,918,471,947,526,945,545,951,593,919,630,921,631,880,588,837,477,769,403,801",
-      from: { x: -900, y: 400, r: 14 },
-    },
-    {
-      id: "charcuterie",
-      label: "Natuarl Charcuterie",
-      sub: "Curated Cold Cuts",
-      badge: "Premium Range",
-      desc: "A chef-curated board of premium Natuarl cold cuts — coppa, bresaola, and turkey prosciutto, aged to perfection.",
-      points:
-        "88,894,82,930,49,958,49,990,69,1016,106,1043,139,1043,177,1055,220,1053,235,1052,245,1091,298,1122,328,1119,346,1129,395,1150,433,1150,454,1135,490,1147,527,1145,558,1137,585,1118,618,1144,667,1137,693,1122,712,1098,740,1057,740,1032,729,1002,706,957,665,934,591,928,552,954,484,962,407,903,332,905,253,966,159,882",
-      from: { x: -700, y: 900, r: -12 },
-    },
-    {
-      id: "deli",
-      label: "Spiced Deli Selection",
-      sub: "Heritage Blend",
-      badge: "New Arrival",
-      desc: "A vibrant mix of spiced Natuarl meats — merguez, kofta strips, and harissa turkey — perfect for sharing platters.",
-      points:
-        "896,1099,837,1125,793,1122,767,1098,751,1071,742,1049,732,1014,725,989,708,971,689,951,663,935,652,926,659,908,668,896,691,865,717,862,737,849,751,824,761,806,781,802,790,781,815,781,834,760,871,754,911,744,936,736,960,733,987,732,1018,744,1038,751,1092,764,1132,779,1177,794,1223,819,1253,846,1257,862,1249,889,1233,905,1219,917,1212,945,1196,966,1164,988,1128,998,1095,1003,1054,1026,1021,1030,994,1044,967,1047,960,1060,950,1073,929,1088",
-      from: { x: 900, y: 800, r: 16 },
-    },
-  ];
+interface PackProps {
+  product: Product;
+  index: number;
+  assembled: boolean;
+  active: boolean;
+  dimmed: boolean;
+  reduced: boolean;
+  onSelect: (id: string) => void;
+  onHover: (id: string | null) => void;
+}
+
+function Pack({
+  product, index, assembled, active, dimmed, reduced, onSelect, onHover,
+}: PackProps) {
+  const slot = SLOTS[product.id];
+
+  const restTransform = `rotate(${slot.rot}deg) scale(${slot.scale * (active ? 1.07 : 1)})`;
+  const flyTransform =
+    `translate(${(Math.cos(slot.enterAngle) * ENTER_RADIUS).toFixed(1)}vmax, ` +
+    `${(Math.sin(slot.enterAngle) * ENTER_RADIUS).toFixed(1)}vmax) ` +
+    `rotate(${slot.enterRot}deg) scale(0.32)`;
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(product.id)}
+      onMouseEnter={() => onHover(product.id)}
+      onMouseLeave={() => onHover(null)}
+      onFocus={() => onHover(product.id)}
+      onBlur={() => onHover(null)}
+      aria-label={`${product.nameEn}, ${product.weight} — view details`}
+      className="absolute focus-visible:outline-none"
+      style={{
+        left: `${50 + slot.x}%`,
+        top: `${50 + slot.y}%`,
+        width: `${slot.w}%`,
+        // Lift the hovered pack clear of its neighbours in the fan.
+        zIndex: active ? 90 : slot.z,
+        transform: "translate(-50%, -50%)",
+        cursor: "pointer",
+        background: "none",
+        border: "none",
+        padding: 0,
+      }}
+    >
+      <div
+        style={{
+          transform: assembled ? restTransform : flyTransform,
+          opacity: assembled ? (dimmed ? 0.55 : 1) : 0,
+          transformOrigin: "center center",
+          transition: reduced
+            ? "none"
+            : [
+              // Stagger the arrival so the fan builds up rather than snapping.
+              `transform 1.15s cubic-bezier(.16,.9,.25,1) ${index * 0.055}s`,
+              `opacity 0.5s ease ${index * 0.055}s`,
+              "filter 0.3s ease",
+            ].join(", "),
+          filter: active
+            ? "drop-shadow(0 26px 40px rgba(0,0,0,0.55))"
+            : "drop-shadow(0 16px 26px rgba(0,0,0,0.42))",
+          willChange: "transform, opacity",
+        }}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={product.img}
+          alt={product.nameEn}
+          className="w-full h-auto select-none"
+          draggable={false}
+          loading={index < 6 ? "eager" : "lazy"}
+          fetchPriority={index < 6 ? "high" : "auto"}
+        />
+        {/* Gold ring confirming which pack is armed. */}
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-0 rounded-[6%]"
+          style={{
+            boxShadow: active ? `0 0 0 3px ${YELLOW}, 0 0 26px 4px ${product.accent}66` : "none",
+            transition: "box-shadow 0.28s ease",
+          }}
+        />
+      </div>
+    </button>
+  );
+}
+
+// ============================================================
+// Detail drawer — opens *below* the hero, scrolls itself into view
+// ============================================================
+
+function Stat({ label, value, accent }: { label: string; value: string; accent: string }) {
+  return (
+    <div>
+      <div
+        className="font-extrabold leading-none tracking-[-0.02em]"
+        style={{ color: accent, fontSize: "clamp(20px, 2vw, 30px)" }}
+      >
+        {value}
+      </div>
+      <div
+        className="mt-1 font-semibold uppercase tracking-[0.14em] text-white/45"
+        style={{ fontSize: "clamp(8px, 0.7vw, 10px)" }}
+      >
+        {label}
+      </div>
+    </div>
+  );
+}
+
+function ProductDrawer({
+  product,
+  open,
+  onClose,
+  drawerRef,
+}: {
+  product: Product | null;
+  open: boolean;
+  onClose: () => void;
+  drawerRef: React.RefObject<HTMLElement | null>;
+}) {
+  return (
+    <section
+      ref={drawerRef}
+      style={{
+        backgroundColor: CREAM,
+        fontFamily: DISPLAY,
+        // The site header is sticky, so a plain scrollIntoView parks the
+        // drawer's title and close button underneath it. Keep this ≥ header height.
+        scrollMarginTop: "96px",
+      }}
+      aria-live="polite"
+    >
+      <div
+        style={{
+          display: "grid",
+          // 0fr → 1fr animates height without needing a fixed max-height.
+          gridTemplateRows: open ? "1fr" : "0fr",
+          transition: "grid-template-rows 560ms cubic-bezier(.2,.75,.25,1)",
+        }}
+      >
+        <div style={{ overflow: "hidden" }}>
+          <div className="px-3 pb-3 md:px-3.5 md:pb-3.5">
+            {product && (
+              <div
+                className="relative overflow-hidden"
+                style={{
+                  backgroundColor: GREEN_DARK,
+                  borderRadius: "clamp(20px, 3vw, 40px)",
+                }}
+              >
+                {/* Accent wash keyed to the pack's own flavour band. */}
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background: `radial-gradient(90% 120% at 18% 40%, ${product.accent}2E, transparent 62%)`,
+                  }}
+                />
+
+                <div className="relative grid gap-8 p-7 md:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] md:gap-12 md:p-12">
+                  {/* ── Pack shot ── */}
+                  <div className="relative flex items-center justify-center">
+                    <div
+                      className="pointer-events-none absolute h-[74%] w-[74%] rounded-full"
+                      style={{
+                        background: `radial-gradient(closest-side, ${product.accent}55, transparent)`,
+                        filter: "blur(38px)",
+                      }}
+                    />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={product.img}
+                      alt={product.nameEn}
+                      className="relative w-[62%] max-w-[260px] md:w-[80%] md:max-w-[320px]"
+                      style={{ filter: "drop-shadow(0 26px 44px rgba(0,0,0,0.55))" }}
+                    />
+                  </div>
+
+                  {/* ── Copy ── */}
+                  <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-6">
+                      <div className="min-w-0">
+                        <span
+                          className="inline-block font-extrabold uppercase tracking-[0.2em]"
+                          style={{ color: product.accent, fontSize: "clamp(9px, 0.8vw, 11px)" }}
+                        >
+                          {product.badge}
+                        </span>
+                        <h2
+                          className="mt-2 font-extrabold leading-[1.05] tracking-[-0.02em] text-white"
+                          style={{ fontSize: "clamp(24px, 3vw, 44px)" }}
+                        >
+                          {product.nameEn}
+                        </h2>
+                        {/* inline-block so the RTL box hugs its text and stays
+                            under the English title, instead of stretching the
+                            full column and stranding the Arabic on the far right. */}
+                        <p
+                          dir="rtl"
+                          lang="ar"
+                          className="mt-2 inline-block font-semibold text-white/50"
+                          style={{ fontSize: "clamp(13px, 1.2vw, 18px)" }}
+                        >
+                          {product.nameAr}
+                        </p>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={onClose}
+                        className="group flex shrink-0 items-center gap-2 rounded-full border border-white/20 px-3 py-2 text-white/60 transition-colors hover:border-white/50 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                      >
+                        <span className="hidden text-[10px] font-bold uppercase tracking-[0.14em] sm:inline">
+                          Close
+                        </span>
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+
+                    <div className="my-6 h-px w-full bg-white/10" />
+
+                    <p
+                      className="max-w-xl leading-relaxed text-white/65"
+                      style={{ fontSize: "clamp(13px, 1.05vw, 16px)" }}
+                    >
+                      {product.desc}
+                    </p>
+
+                    <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-4">
+                      <Stat label="Net weight" value={product.weight} accent={YELLOW} />
+                      <Stat label="Protein / serving" value={product.protein} accent={YELLOW} />
+                      <Stat label="Serving size" value={product.pieces} accent={YELLOW} />
+                      <Stat label="Energy / 100g" value={product.energy} accent={YELLOW} />
+                    </div>
+
+                    <div className="mt-8 flex flex-wrap items-center gap-2">
+                      {[product.breastClaim, "Qatari Product", "Halal"].map((b) => (
+                        <span
+                          key={b}
+                          className="rounded-full px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em]"
+                          style={{ backgroundColor: "rgba(255,255,255,0.07)", color: "rgba(255,255,255,0.7)" }}
+                        >
+                          {b}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ============================================================
 
 export default function HeroSection() {
   const rootRef = useRef<HTMLElement>(null);
-  const [count, setCount] = useState(() =>
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 12
-      : 0
-  );
+  const drawerRef = useRef<HTMLElement>(null);
+  // Always seed to 0. Seeding from matchMedia instead would break hydration:
+  // the server has no window so it always renders "0M", while a reduced-motion
+  // client would render "12M" and mismatch. The effect below jumps straight to
+  // the final value for those users instead.
+  const [count, setCount] = useState(0);
 
-  // Polymap animation states
-  const [assemble, setAssemble] = useState(false);
-  const [settled, setSettled] = useState(false);
-  const [selectedPiece, setSelectedPiece] = useState<string | null>(null);
-  const [hoveredPiece, setHoveredPiece] = useState<string | null>(null);
-  const [blinkId, setBlinkId] = useState<string | null>(null);
+  const [reduced, setReduced] = useState(false);
+  const [assembled, setAssembled] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  // Kept separately from selectedId so the drawer keeps rendering its content
+  // through the close animation instead of blanking on the first frame.
+  const [shown, setShown] = useState<Product | null>(null);
 
-  // Trigger fly-in animation then crossfade to full image
+  // Fly the packs in from 360° on mount (or land them instantly if the user
+  // prefers reduced motion).
+  //
+  // Both flags are set inside the rAF rather than in the effect body: doing it
+  // synchronously would cascade renders, and seeding them from matchMedia in a
+  // useState initializer would desync hydration (the server always renders the
+  // no-preference branch). Batched in one callback, reduced-motion users get a
+  // single render with transitions already off — so the packs land with no
+  // flash of the fly-in.
   useEffect(() => {
-    const raf = requestAnimationFrame(() => setAssemble(true));
-    const t = setTimeout(() => setSettled(true), 1800);
-    return () => { cancelAnimationFrame(raf); clearTimeout(t); };
+    const raf = requestAnimationFrame(() => {
+      if (prefersReducedMotion()) setReduced(true);
+      setAssembled(true);
+    });
+    return () => cancelAnimationFrame(raf);
   }, []);
 
-  // Once settled, run a one-time blink tour through each piece
-  useEffect(() => {
-    if (!settled) return;
-    const ids = MEAT_PIECES.map((p) => p.id);
-    const ON = 500;
-    const GAP = 160;
-    const STEP = ON + GAP;
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    ids.forEach((id, i) => {
-      timers.push(setTimeout(() => setBlinkId(id), 600 + i * STEP));
-      timers.push(setTimeout(() => setBlinkId((cur) => (cur === id ? null : cur)), 600 + i * STEP + ON));
+  const handleSelect = useCallback((id: string) => {
+    setSelectedId((prev) => {
+      const next = prev === id ? null : id;
+      if (next) {
+        setShown(PRODUCTS.find((p) => p.id === next) ?? null);
+        // Let the drawer expand a frame before scrolling to it.
+        setTimeout(() => {
+          drawerRef.current?.scrollIntoView({
+            behavior: prefersReducedMotion() ? "auto" : "smooth",
+            block: "start",
+          });
+        }, 90);
+      }
+      return next;
     });
-    return () => timers.forEach(clearTimeout);
-  }, [settled]);
+  }, []);
 
-  const handlePieceClick = useCallback(
-    (id: string) => setSelectedPiece((prev) => (prev === id ? null : id)),
-    [],
-  );
+  const handleClose = useCallback(() => {
+    setSelectedId(null);
+    rootRef.current?.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
 
-  // (removed mobile state) — layout responsiveness handled via CSS
+  // Esc closes the drawer.
+  useEffect(() => {
+    if (!selectedId) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selectedId, handleClose]);
 
   // Cursor parallax: track pointer position as a -0.5..0.5 offset from the
   // hero's centre, smooth it with a lerp, and publish it as --mx / --my CSS
@@ -241,11 +485,12 @@ export default function HeroSection() {
     return () => window.removeEventListener("resize", fit);
   }, []);
 
-  // "12M" count-up on first paint (skipped for reduced motion).
+  // "12M" count-up on first paint (skipped for reduced motion, which lands on
+  // the final value in one step instead).
   useEffect(() => {
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // initial count is set via useState initializer for reduced-motion users
-      return;
+    if (prefersReducedMotion()) {
+      const jump = requestAnimationFrame(() => setCount(12));
+      return () => cancelAnimationFrame(jump);
     }
     let raf = 0;
     let startT = 0;
@@ -270,6 +515,8 @@ export default function HeroSection() {
       clearTimeout(done);
     };
   }, []);
+
+  const focusId = hoveredId ?? selectedId;
 
   return (
     <>
@@ -306,73 +553,47 @@ export default function HeroSection() {
             </div>
           </div>
 
-
           {/* Hero Content */}
           <div className="relative bg-[#0F3C6D] rounded-2xl overflow-hidden p-6 mb-4">
             {/* Main Text */}
             <div className="mb-6">
-              <h1 className="text-4xl font-black text-white mb-2">Eat</h1>
-              <h1 className="text-4xl font-black text-[#FFBA00] mb-6">Better.</h1>
+              <h1 className="text-4xl font-black text-white mb-2">Real</h1>
+              <h1 className="text-4xl font-black text-[#FFBA00] mb-6">Good.</h1>
 
               {/* Subtext */}
               <p className="text-sm font-medium text-white/90 mb-4">
-                Discover a new way to experience organic food.
+                Bring home the restaurant experience. Tap any pack to see what&apos;s inside.
               </p>
 
               {/* CTA Button */}
               <a
-                href="#get-started"
+                href="#range"
                 className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#0F3C6D] hover:bg-[#FFBA00] transition-colors"
               >
-                GET STARTED
+                EXPLORE THE RANGE
                 <ArrowRight className="h-3 w-3" />
               </a>
             </div>
 
-            {/* Product Image */}
-            <div className="relative w-full h-48 mb-6">
-              <Image
-                src={HERO_IMAGE_SRC}
-                alt="Organic produce"
-                fill
-                className="object-contain"
-                priority
-              />
-            </div>
-
-            {/* Stat Cards - Vertical Layout */}
-            <div className="space-y-3">
-              {/* Left Stat */}
-              <div className="flex items-center gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                  <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] shrink-0">
-                  <Image
-                    src={HERO_IMAGE_SRC}
-                    alt=""
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-white">100%</p>
-                  <p className="text-xs font-semibold text-white/90">Organic</p>
-                </div>
-              </div>
-
-              {/* Right Stat */}
-              <div className="flex items-center justify-between gap-3 bg-white/10 backdrop-blur-sm rounded-lg p-3">
-                <div>
-                  <p className="text-xs font-bold text-white">Farm to</p>
-                  <p className="text-xs font-bold text-white">Table</p>
-                </div>
-                <div className="relative h-10 w-10 rounded-lg overflow-hidden bg-[#0A294A] shrink-0">
-                  <Image
-                    src={HERO_IMAGE_SRC}
-                    alt=""
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-              </div>
+            {/* Pack grid — the fan doesn't survive a phone viewport, so the same
+               packs land as a scrollable 2-up grid with identical behaviour. */}
+            <div className="grid grid-cols-2 gap-3">
+              {PRODUCTS.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handleSelect(p.id)}
+                  aria-label={`${p.nameEn}, ${p.weight} — view details`}
+                  className="relative rounded-xl p-2 transition-transform active:scale-95"
+                  style={{
+                    backgroundColor: selectedId === p.id ? "rgba(255,255,255,0.12)" : "rgba(255,255,255,0.05)",
+                    boxShadow: selectedId === p.id ? `0 0 0 2px ${YELLOW}` : "none",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.img} alt={p.nameEn} className="h-auto w-full" loading="lazy" />
+                </button>
+              ))}
             </div>
           </div>
 
@@ -382,7 +603,7 @@ export default function HeroSection() {
             <div className="bg-gray-50 rounded-xl p-4">
               <div className="flex items-center gap-2 mb-3">
                 <a
-                  href="tel:+1234567890"
+                  href="tel:+97470066222"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-[#FFBA00] text-[#0F3C6D]"
                 >
                   <Phone className="h-4 w-4" />
@@ -479,7 +700,7 @@ export default function HeroSection() {
               fontFamily: DISPLAY,
             }}
           >
-            {/* ===================== MAROON NOTCHED PANEL ===================== */}
+            {/* ===================== NAVY NOTCHED PANEL ===================== */}
             <div className="absolute inset-0" style={{ backgroundColor: GREEN, clipPath: "url(#hero-notch)" }}>
               {/* subtle radial vignette for depth */}
               <div
@@ -490,8 +711,6 @@ export default function HeroSection() {
                 }}
               />
 
-
-
               {/* ---------- Background watermark echoes (parallax) ---------- */}
               <div className="hero-a-in pointer-events-none absolute inset-0 select-none" style={{ animationDelay: "0.05s" }}>
                 <span
@@ -501,7 +720,7 @@ export default function HeroSection() {
                     transform: "translate3d(calc(var(--mx) * -34px), calc(var(--my) * -22px), 0)",
                   }}
                 >
-                  Eat
+                  Real
                 </span>
                 <span
                   className="hero-parallax absolute right-[1%] top-[30%] font-black leading-[0.86] tracking-[-0.02em] text-white/5"
@@ -510,17 +729,9 @@ export default function HeroSection() {
                     transform: "translate3d(calc(var(--mx) * -30px), calc(var(--my) * -18px), 0)",
                   }}
                 >
-                  Better.
+                  Good.
                 </span>
               </div>
-
-              {/* ---------- Foreground "Eat" (per-letter) ---------- */}
-              <span
-                className="absolute left-[12%] top-[19%] font-extrabold leading-[0.9] tracking-[-0.02em] text-white"
-                style={{ fontSize: "13.5cqmin" }}
-              >
-                <Letters text="Eat" base={0.35} />
-              </span>
 
               {/* ---------- Floating particles ---------- */}
               <div className="pointer-events-none absolute inset-0">
@@ -549,80 +760,95 @@ export default function HeroSection() {
                 ))}
               </div>
 
-              {/* ---------- Left floating stat card ---------- */}
-              <div
-                className="hero-a-up group absolute left-[4%] top-[45%]"
-                style={{ width: "16%", maxWidth: 200, animationDelay: "0.65s" }}
-              >
-                <div className="flex items-center gap-3">
-                  <div
-                    className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
-                    style={{ backgroundColor: GREEN_DARK }}
-                  >
-                    <Image src={HERO_IMAGE_SRC} alt="" fill className="object-cover" sizes="56px" />
-                  </div>
-                  <p className="font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
-                    100%
-                    <br />
-                    Organic
-                  </p>
-                </div>
-              </div>
+            </div>
+            {/* ── end navy panel. Everything below is a sibling of it, NOT a
+               child: the panel's clip-path creates a stacking context, so any
+               z-index set inside it is trapped there and the pack stage would
+               paint over the display type and stat cards regardless. ── */}
 
-              {/* left connector: line drawn from under the card out to a dot at the image. */}
-              <div
-                className="pointer-events-none absolute left-[4%] top-[55%] flex items-center"
-                style={{ width: "31%" }}
-              >
+            {/* ---------- Left floating stat card ---------- */}
+            <div
+              className="hero-a-up group absolute left-[4%] top-[45%] z-40"
+              style={{ width: "16%", maxWidth: 200, animationDelay: "0.65s" }}
+            >
+              <div className="flex items-center gap-3">
                 <div
-                  className="hero-line hero-flow-track relative h-px flex-1 overflow-visible bg-white/40"
-                  style={{ ["--line-origin" as string]: "left", animationDelay: "0.95s" }}
+                  className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
+                  style={{ backgroundColor: GREEN_DARK }}
                 >
-                  <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" />
+                  <Image src="/products/peri-peri-bites.webp" alt="" fill className="object-contain p-1" sizes="56px" />
                 </div>
-                <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
+                <p className="font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
+                  100%
+                  <br />
+                  Halal
+                </p>
               </div>
+            </div>
 
-              {/* ---------- Right floating stat card ---------- */}
+            {/* left connector: line drawn from under the card out to a dot at the image. */}
+            <div
+              className="pointer-events-none absolute left-[4%] top-[55%] z-40 flex items-center"
+              style={{ width: "31%" }}
+            >
               <div
-                className="hero-a-up group absolute right-[4%] top-[53%]"
-                style={{ width: "17%", maxWidth: 210, animationDelay: "0.75s" }}
+                className="hero-line hero-flow-track relative h-px flex-1 overflow-visible bg-white/40"
+                style={{ ["--line-origin" as string]: "left", animationDelay: "0.95s" }}
               >
-                <div className="flex items-center justify-end gap-3">
-                  <p className="text-right font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
-                    Farm to
-                    <br />
-                    <span className="font-bold">Table</span>
-                  </p>
-                  <div
-                    className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
-                    style={{ backgroundColor: GREEN_DARK, animationDelay: "1.5s" }}
-                  >
-                    <Image src={HERO_IMAGE_SRC} alt="" fill className="object-cover" sizes="56px" />
-                  </div>
-                </div>
+                <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" />
               </div>
+              <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
+            </div>
 
-              {/* right connector: a dot at the image → line drawn back under the card. */}
-              <div
-                className="pointer-events-none absolute right-[4%] top-[61%] flex items-center"
-                style={{ width: "30%" }}
-              >
-                <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
+            {/* ---------- Right floating stat card ---------- */}
+            <div
+              className="hero-a-up group absolute right-[4%] top-[53%] z-40"
+              style={{ width: "17%", maxWidth: 210, animationDelay: "0.75s" }}
+            >
+              <div className="flex items-center justify-end gap-3">
+                <p className="text-right font-semibold leading-tight text-white" style={{ fontSize: "clamp(12px, 1.1cqw, 16px)" }}>
+                  Made in
+                  <br />
+                  <span className="font-bold">Qatar</span>
+                </p>
                 <div
-                  className="hero-line relative h-px flex-1 overflow-visible bg-white/40"
-                  style={{ ["--line-origin" as string]: "right", animationDelay: "1.05s" }}
+                  className="hero-float relative aspect-square w-[3.6cqw] min-w-10.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition-transform duration-500 ease-out group-hover:scale-110"
+                  style={{ backgroundColor: GREEN_DARK, animationDelay: "1.5s" }}
                 >
-                  <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" style={{ animationDelay: "1.8s" }} />
+                  <Image src="/products/nuggets.webp" alt="" fill className="object-contain p-1" sizes="56px" />
                 </div>
               </div>
             </div>
 
-            {/* ===================== CENTER PRODUCT IMAGE (Polymap) ===================== */}
-            <div className="hero-a-pop absolute left-[20%] top-[6%] h-[80%] w-[60%]" style={{ animationDelay: "0.4s" }}>
-              {/* slow rotating conic halo */}
+            {/* right connector: a dot at the image → line drawn back under the card. */}
+            <div
+              className="pointer-events-none absolute right-[4%] top-[61%] z-40 flex items-center"
+              style={{ width: "30%" }}
+            >
+              <span className="hero-dot h-2.5 w-2.5 shrink-0 rounded-full border-2 border-white" />
               <div
-                className="hero-conic pointer-events-none absolute left-1/2 top-[46%] h-[92%] w-[92%] rounded-full"
+                className="hero-line relative h-px flex-1 overflow-visible bg-white/40"
+                style={{ ["--line-origin" as string]: "right", animationDelay: "1.05s" }}
+              >
+                <span className="hero-flow absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-white shadow-[0_0_8px_2px_rgba(255,255,255,0.7)]" style={{ animationDelay: "1.8s" }} />
+              </div>
+            </div>
+
+            {/* ---------- Foreground "Real" (per-letter) ---------- */}
+            <span
+              className="pointer-events-none absolute left-[12%] top-[19%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em] text-white"
+              style={{ fontSize: "13.5cqmin" }}
+            >
+              <Letters text="Real" base={0.35} />
+            </span>
+
+            {/* ===================== CENTRE — 360° PACK ASSEMBLY =====================
+              Spans the full panel so SLOTS' x/y read as plain % of the panel,
+              and so packs flying in from 360° cross the cream frame unclipped. */}
+            <div className="absolute inset-0 z-20">
+              {/* slow rotating conic halo — sized to the cluster, not the panel */}
+              <div
+                className="hero-conic pointer-events-none absolute left-1/2 top-[44%] h-[78%] w-[52%] rounded-full"
                 style={{
                   transform: "translate(-50%, -50%)",
                   opacity: 0.16,
@@ -633,7 +859,7 @@ export default function HeroSection() {
               />
               {/* soft radial glow */}
               <div
-                className="hero-glow pointer-events-none absolute left-1/2 top-[46%] h-[66%] w-[84%] rounded-full"
+                className="hero-glow pointer-events-none absolute left-1/2 top-[44%] h-[58%] w-[48%] rounded-full"
                 style={{
                   transform: "translate(-50%, -50%)",
                   opacity: 0.14,
@@ -644,253 +870,40 @@ export default function HeroSection() {
               {/* cursor parallax wrapper */}
               <div
                 className="hero-parallax relative h-full w-full"
-                style={{ transform: "translate3d(calc(var(--mx) * 30px), calc(var(--my) * 26px), 0)" }}
+                style={{ transform: "translate3d(calc(var(--mx) * 22px), calc(var(--my) * 18px), 0)" }}
               >
                 <div className="hero-float relative h-full w-full">
-                  <div className="hero-breath relative h-full w-full">
-
-                    {/* SVG layer 1: clip paths + animated flying slices */}
-                    <svg
-                      viewBox={`0 0 ${MEAT_VIEWBOX_W} ${MEAT_VIEWBOX_H}`}
-                      className="absolute inset-0 w-full h-full z-10"
-                      preserveAspectRatio="xMidYMid meet"
-                      style={{ pointerEvents: "none", filter: "drop-shadow(0 28px 44px rgba(0,0,0,0.55))" }}
-                    >
-                      <defs>
-                        {MEAT_PIECES.map((p) => (
-                          <clipPath key={p.id} id={`hero-clip-${p.id}`} clipPathUnits="userSpaceOnUse">
-                            <polygon points={p.points} />
-                          </clipPath>
-                        ))}
-                      </defs>
-
-                      {/* Full assembled image — fades in once all slices settle */}
-                      <image
-                        href={HERO_IMAGE_SRC}
-                        width={MEAT_VIEWBOX_W}
-                        height={MEAT_VIEWBOX_H}
-                        style={{
-                          opacity: settled ? 1 : 0,
-                          transition: "opacity 0.7s ease",
-                        }}
-                      />
-
-                      {/* Flying primal slices — each clipped to its polygon */}
-                      {MEAT_PIECES.map((p, i) => {
-                        const delay = i * 0.09;
-                        return (
-                          <image
-                            key={p.id}
-                            href={HERO_IMAGE_SRC}
-                            width={MEAT_VIEWBOX_W}
-                            height={MEAT_VIEWBOX_H}
-                            clipPath={`url(#hero-clip-${p.id})`}
-                            style={{
-                              transformBox: "view-box",
-                              transformOrigin: `${MEAT_VIEWBOX_W / 2}px ${MEAT_VIEWBOX_H / 2}px`,
-                              transform: assemble
-                                ? "none"
-                                : `translate(${p.from.x}px, ${p.from.y}px) rotate(${p.from.r}deg)`,
-                              opacity: settled ? 0 : assemble ? 1 : 0,
-                              transition: settled
-                                ? "opacity 0.5s ease"
-                                : `transform 0.95s cubic-bezier(.2,.75,.25,1) ${delay}s, opacity 0.45s ease ${delay}s`,
-                            }}
-                          />
-                        );
-                      })}
-
-                      {/* Flying golden outlines — each following its primal slice on startup */}
-                      {MEAT_PIECES.map((p, i) => {
-                        const delay = i * 0.09;
-                        return (
-                          <polygon
-                            key={`outline-${p.id}`}
-                            points={p.points}
-                            fill="rgba(255, 186, 0, 0.14)"
-                            stroke="#FFBA00"
-                            strokeWidth={3}
-                            style={{
-                              transformBox: "view-box",
-                              transformOrigin: `${MEAT_VIEWBOX_W / 2}px ${MEAT_VIEWBOX_H / 2}px`,
-                              transform: assemble
-                                ? "none"
-                                : `translate(${p.from.x}px, ${p.from.y}px) rotate(${p.from.r}deg)`,
-                              opacity: settled ? 0 : assemble ? 0.8 : 0,
-                              transition: settled
-                                ? "opacity 0.6s ease"
-                                : `transform 0.95s cubic-bezier(.2,.75,.25,1) ${delay}s, opacity 0.45s ease ${delay}s`,
-                            }}
-                          />
-                        );
-                      })}
-                    </svg>
-
-                    {/* SVG layer 2: interactive polygon overlay (hover + click) */}
-                    <svg
-                      viewBox={`0 0 ${MEAT_VIEWBOX_W} ${MEAT_VIEWBOX_H}`}
-                      className="absolute inset-0 w-full h-full z-20"
-                      preserveAspectRatio="xMidYMid meet"
-                    >
-                      {MEAT_PIECES.map((p) => {
-                        const isSelected = selectedPiece === p.id;
-                        const isHovered = hoveredPiece === p.id;
-                        const isBlink = blinkId === p.id;
-                        const isActive = isSelected || isHovered || isBlink;
-                        return (
-                          <polygon
-                            key={p.id}
-                            points={p.points}
-                            fill={isActive ? "rgba(201,162,39,0.42)" : "transparent"}
-                            stroke={isActive ? "rgba(255,255,255,0.85)" : "transparent"}
-                            strokeWidth={isActive ? 4 : 0}
-                            style={{
-                              cursor: "pointer",
-                              transition: "fill 0.28s ease, stroke 0.28s ease, stroke-width 0.28s ease",
-                            }}
-                            onClick={() => handlePieceClick(p.id)}
-                            onMouseEnter={() => setHoveredPiece(p.id)}
-                            onMouseLeave={() => setHoveredPiece(null)}
-                          />
-                        );
-                      })}
-                    </svg>
-
-                    {/* ── Hover / Click detail tooltip ── */}
-                    {(() => {
-                      const activePiece = MEAT_PIECES.find(
-                        (p) => p.id === (hoveredPiece ?? selectedPiece)
-                      );
-                      const show = !!(hoveredPiece || selectedPiece);
-                      return (
-                        <div
-                          className="pointer-events-none absolute bottom-[-2%] left-1/2 z-30"
-                          style={{
-                            transform: show
-                              ? "translateX(-50%) translateY(0)"
-                              : "translateX(-50%) translateY(14px)",
-                            opacity: show ? 1 : 0,
-                            transition: "opacity 0.28s ease, transform 0.32s cubic-bezier(.2,.75,.25,1)",
-                            minWidth: 240,
-                            maxWidth: 320,
-                          }}
-                        >
-                          {activePiece && (
-                            <div
-                              style={{
-                                background: "rgba(30,12,8,0.92)",
-                                backdropFilter: "blur(14px)",
-                                border: "1px solid rgba(201,162,39,0.45)",
-                                borderRadius: 12,
-                                padding: "14px 18px",
-                                boxShadow: "0 8px 32px rgba(0,0,0,0.55), 0 0 0 1px rgba(201,162,39,0.12)",
-                              }}
-                            >
-                              {/* Badge */}
-                              <span
-                                style={{
-                                  display: "inline-block",
-                                  background: YELLOW,
-                                  color: GREEN,
-                                  fontFamily: DISPLAY,
-                                  fontSize: 9,
-                                  fontWeight: 800,
-                                  letterSpacing: "0.18em",
-                                  textTransform: "uppercase",
-                                  borderRadius: 4,
-                                  padding: "2px 8px",
-                                  marginBottom: 8,
-                                }}
-                              >
-                                {activePiece.badge}
-                              </span>
-                              {/* Title row */}
-                              <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 4 }}>
-                                <span
-                                  style={{
-                                    fontFamily: DISPLAY,
-                                    fontWeight: 700,
-                                    fontSize: "clamp(13px,1.2cqw,16px)",
-                                    color: "#F4EBDC",
-                                    letterSpacing: "0.02em",
-                                  }}
-                                >
-                                  {activePiece.label}
-                                </span>
-                                <span
-                                  style={{
-                                    fontFamily: DISPLAY,
-                                    fontSize: 10,
-                                    fontWeight: 500,
-                                    color: "rgba(244,235,220,0.5)",
-                                    letterSpacing: "0.06em",
-                                  }}
-                                >
-                                  {activePiece.sub}
-                                </span>
-                              </div>
-                              {/* Description */}
-                              <p
-                                style={{
-                                  fontFamily: DISPLAY,
-                                  fontSize: "clamp(10px,0.9cqw,12px)",
-                                  color: "rgba(244,235,220,0.72)",
-                                  lineHeight: 1.6,
-                                  margin: 0,
-                                }}
-                              >
-                                {activePiece.desc}
-                              </p>
-                              {/* Gold divider + CTA hint */}
-                              <div
-                                style={{
-                                  marginTop: 10,
-                                  borderTop: "1px solid rgba(201,162,39,0.25)",
-                                  paddingTop: 8,
-                                  display: "flex",
-                                  alignItems: "center",
-                                  gap: 6,
-                                }}
-                              >
-                                <span style={{ color: YELLOW, fontSize: 12 }}>✦</span>
-                                <span
-                                  style={{
-                                    fontFamily: DISPLAY,
-                                    fontSize: 10,
-                                    fontWeight: 700,
-                                    color: YELLOW,
-                                    letterSpacing: "0.12em",
-                                    textTransform: "uppercase",
-                                  }}
-                                >
-                                  100% Natuarl Certified
-                                </span>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })()}
-
-                  </div>
+                  {PRODUCTS.map((p, i) => (
+                    <Pack
+                      key={p.id}
+                      product={p}
+                      index={i}
+                      assembled={assembled}
+                      active={focusId === p.id}
+                      dimmed={!!focusId && focusId !== p.id}
+                      reduced={reduced}
+                      onSelect={handleSelect}
+                      onHover={setHoveredId}
+                    />
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* ---------- Foreground "Better." — gold, per-letter, sits in front
-               of the image and over the open panel on the right ---------- */}
+            {/* ---------- Foreground "Good." — gold, per-letter, sits in front
+               of the cluster and over the open panel on the right ---------- */}
             <span
-              className="hero-better absolute right-[4%] top-[37%] font-extrabold leading-[0.9] tracking-[-0.02em]"
+              className="hero-better pointer-events-none absolute right-[4%] top-[37%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em]"
               style={{ fontSize: "15cqmin", textShadow: "0 10px 34px rgba(0,0,0,0.4)" }}
             >
-              <Letters text="Better." base={0.55} />
+              <Letters text="Good." base={0.55} />
             </span>
 
             {/* ===================== BOTTOM CREAM ZONE — LEFT ===================== */}
-            <div className="hero-a-up absolute bottom-0 left-0 w-[28%] px-[4%] pb-[4%]" style={{ animationDelay: "0.9s" }}>
+            <div className="hero-a-up absolute bottom-0 left-0 z-40 w-[28%] px-[4%] pb-[4%]" style={{ animationDelay: "0.9s" }}>
               <div className="flex items-center gap-3 pt-[4%]">
                 <a
-                  href="tel:+10000000000"
+                  href="tel:+97470066222"
                   className="hero-sheen flex h-10 w-10 items-center justify-center rounded-full transition-transform duration-300 ease-out hover:scale-110"
                   style={{ backgroundColor: YELLOW }}
                 >
@@ -914,23 +927,23 @@ export default function HeroSection() {
               </p>
             </div>
 
-            {/* ================ BOTTOM MAROON PENINSULA — CENTER CTA =============== */}
-            <div className="hero-a-in absolute bottom-[2.5%] left-1/2 w-[38%] -translate-x-1/2 text-center" style={{ animationDelay: "1s" }}>
+            {/* ================ BOTTOM NAVY PENINSULA — CENTER CTA =============== */}
+            <div className="hero-a-in absolute bottom-[2.5%] left-1/2 z-40 w-[38%] -translate-x-1/2 text-center" style={{ animationDelay: "1s" }}>
               <p className="mb-3 font-medium text-white/90" style={{ fontSize: "clamp(11px, 0.95cqw, 15px)" }}>
-                Discover a new way to experience organic food.
+                Bring home the restaurant experience — tap any pack to see what&apos;s inside.
               </p>
               <a
-                href="#get-started"
+                href="#range"
                 className="mt-2 -mb-12 hero-sheen group inline-flex items-center gap-2 rounded-full px-7 py-3 font-bold tracking-[0.08em] transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg"
                 style={{ backgroundColor: CREAM, color: GREEN, fontSize: "clamp(10px, 0.82cqw, 13px)" }}
               >
-                GET STARTED
+                EXPLORE THE RANGE
                 <ArrowRight className="h-3.5 w-3.5 transition-transform duration-300 ease-out group-hover:translate-x-1" />
               </a>
             </div>
 
             {/* ===================== BOTTOM CREAM ZONE — RIGHT ===================== */}
-            <div className="hero-a-up absolute bottom-0 right-0 w-[28%] px-[4%] pb-[4%] text-right" style={{ animationDelay: "0.95s" }}>
+            <div className="hero-a-up absolute bottom-0 right-0 z-40 w-[28%] px-[4%] pb-[4%] text-right" style={{ animationDelay: "0.95s" }}>
               <div className="flex justify-end pt-[4%]">
                 <a
                   href="#watch"
@@ -971,6 +984,14 @@ export default function HeroSection() {
           </div>
         </div>
       </section>
+
+      {/* ============ DETAIL DRAWER — opens below the hero on pack click ============ */}
+      <ProductDrawer
+        product={shown}
+        open={!!selectedId}
+        onClose={handleClose}
+        drawerRef={drawerRef}
+      />
     </>
   );
 }
