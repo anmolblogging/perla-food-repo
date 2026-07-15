@@ -22,7 +22,7 @@
 body, *, html, button, input, select, textarea, div, p, span, h1, h2, h3, h4, h5, h6, a, li, ul {
   font-family: 'Poppins', sans-serif !important;
   font-style: normal !important;
-  font-weight: 300 !important;
+  font-weight: 400 !important;
 }
 
 h1, h2, h3, h4, h5, h6, strong, b,
@@ -33,6 +33,32 @@ h1, h2, h3, h4, h5, h6, strong, b,
 
 .font-serif, .font-mono, .font-sans {
   font-family: 'Poppins', sans-serif !important;
+}
+
+/* Specifically scope bold/extrabold rendering only to the hero section, keeping other sections unchanged */
+.hero-section, .hero-section * {
+  font-weight: inherit !important;
+}
+.hero-section .font-light {
+  font-weight: 300 !important;
+}
+.hero-section .font-normal {
+  font-weight: 400 !important;
+}
+.hero-section .font-medium {
+  font-weight: 500 !important;
+}
+.hero-section .font-semibold {
+  font-weight: 600 !important;
+}
+.hero-section .font-bold {
+  font-weight: 700 !important;
+}
+.hero-section .font-extrabold {
+  font-weight: 800 !important;
+}
+.hero-section .font-black {
+  font-weight: 900 !important;
 }
 
 body {

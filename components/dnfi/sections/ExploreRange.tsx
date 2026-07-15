@@ -153,11 +153,8 @@ export default function ExploreRange() {
               <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: NAVY_DEEP }} />
               The Range
             </span>
-            <h2
-              className="font-bold tracking-tight leading-[1.08] text-3xl sm:text-4xl max-w-lg"
-              style={{ color: NAVY }}
-            >
-              Crafted to a higher standard.
+            <h2 className=" text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6 max-w-lg">
+              Crafted to a <span className="font-bold text-[#F9B418]">higher standard.</span>
             </h2>
           </div>
           <p className="text-base leading-relaxed max-w-sm" style={{ color: `${INK}99` }}>

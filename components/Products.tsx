@@ -373,32 +373,20 @@ export default function Products() {
               Products of Qatar · Since 2021
             </span>
 
-            <h2 className="mt-5 font-extrabold tracking-[-0.035em] leading-[0.92] text-[clamp(2.25rem,4.5vw,4.5rem)]">
-              <span className="block whitespace-nowrap text-[#0C3057]">Bring home</span>
-              <span className="block whitespace-nowrap" style={{ color: GOLD }}>
-                the restaurant.
-              </span>
+            <h2 className="text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6 mt-5">
+              Bring home <span className="font-bold text-[#F9B418]">the restaurant.</span>
             </h2>
 
-            <p className="mt-6 max-w-sm text-[16px] sm:text-[17px] leading-relaxed text-slate-600">
+            <p className="mt-2 max-w-sm text-[16px] sm:text-[17px] leading-relaxed text-slate-600">
               Made in Doha. Sealed at peak crisp. Golden in minutes.
             </p>
 
-            <div className="mt-8">
-              <a
-                href="#range"
-                className="inline-flex items-center rounded-full bg-[#0C3057] px-7 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:bg-[#0C3057]/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0C3057]"
-              >
-                Explore the range
-              </a>
-            </div>
-
-            <p className="mt-8 text-xs sm:text-sm leading-relaxed text-slate-500 max-w-sm font-light">
+            <p className="mt-2 text-xs sm:text-sm leading-relaxed text-slate-500 max-w-sm font-light">
               {active.desc}
             </p>
 
             {/* Live spec readout — structured in a neat grid */}
-            <dl className="mt-8 grid grid-cols-3 gap-4 border-y border-slate-100 py-6" aria-live="polite">
+            <dl className="mt-2 grid grid-cols-3 gap-4 border-y border-slate-100 py-6" aria-live="polite">
               {[
                 { v: active.protein, k: "Protein", sub: "per serving" },
                 { v: active.weight, k: "Net weight", sub: "per pack" },
@@ -487,8 +475,8 @@ export default function Products() {
                             width={pack.w}
                             height={pack.h}
                             priority={pack.id === filteredPacks[0].id}
-                            sizes="(max-width: 640px) 50vw, 360px"
-                            className="h-[220px] w-auto sm:h-[280px]"
+                            sizes="(max-width: 640px) 50vw, 380px"
+                            className="h-[320px] w-auto sm:h-[340px]"
                             style={{ filter: "drop-shadow(0 20px 30px rgba(0,0,0,0.35))" }}
                           />
                           {/* Reflection: only the first sliver of the flip */}
@@ -507,7 +495,7 @@ export default function Products() {
                               width={pack.w}
                               height={pack.h}
                               sizes="(max-width: 640px) 50vw, 360px"
-                              className="h-[220px] w-auto -scale-y-100 sm:h-[280px]"
+                              className="h-[320px] w-auto -scale-y-100 sm:h-[340px]"
                             />
                           </div>
                         </div>
@@ -564,14 +552,14 @@ export default function Products() {
                           "--tw-ring-color": GOLD,
                         }}
                       >
-                        <div className="relative h-8 w-8 flex items-center justify-center">
+                        <div className="relative h-16 w-16 flex items-center justify-center">
                           <Image
                             src={pack.file}
                             alt=""
                             width={pack.w}
                             height={pack.h}
-                            sizes="32px"
-                            className="h-7 w-auto transition-transform duration-300 group-hover:scale-110 object-contain"
+                            sizes="42px"
+                            className="h-16 w-auto transition-transform duration-300 group-hover:scale-110 object-contain"
                             style={{ filter: isActive ? "drop-shadow(0 2px 4px rgba(0,0,0,0.15))" : "none", opacity: isActive ? 1 : 0.6 }}
                           />
                         </div>

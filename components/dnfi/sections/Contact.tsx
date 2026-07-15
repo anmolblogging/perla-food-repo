@@ -18,8 +18,8 @@ export default function Contact() {
               <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#F9B418] block mb-3 uppercase ">
                 GET IN TOUCH · تواصل معنا
               </span>
-              <h2 className="font-serif text-3xl md:text-5xl font-normal text-white tracking-tight leading-[1.1] mb-6">
-                Let&apos;s build the <br />future <span className="text-[#F9B418]">together.</span>
+              <h2 className=" text-3xl md:text-5xl font-normal text-white tracking-tight leading-[1.1] mb-6">
+                Let&apos;s build the future <span className="font-bold text-[#F9B418]">together.</span>
               </h2>
               <p className="text-sm md:text-base text-white/70 leading-relaxed mb-10 max-w-md font-light">
                 Whether you are a retail customer, restaurant partner, or wholesale client, our team in Doha is always here to support you.

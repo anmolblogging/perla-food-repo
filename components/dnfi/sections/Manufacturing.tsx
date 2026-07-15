@@ -172,8 +172,8 @@ export default function Manufacturing() {
                 <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#00538B] block mb-2 uppercase">
                   MANUFACTURING · التصنيع
                 </span>
-                <h2 className="font-serif text-2xl md:text-3xl lg:text-4xl font-normal text-[#0C3057] tracking-tight leading-[1.15] mb-4">
-                  Precision on the line, care in every batch.
+                <h2 className=" text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6">
+                  Precision on the line, <span className="font-bold text-[#F9B418]">care in every batch.</span>
                 </h2>
                 <p className="text-xs md:text-sm text-[#0C3057]/70 leading-relaxed">
                   Every product moves through a single, disciplined line—monitored at each stage so the batch that reaches your freezer is identical to the one before it.

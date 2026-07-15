@@ -521,7 +521,7 @@ export default function HeroSection() {
   return (
     <>
       {/* ===================== MOBILE VERSION ===================== */}
-      <section className="md:hidden relative w-full  bg-white overflow-hidden">
+      <section className="hero-section md:hidden relative w-full  bg-white overflow-hidden">
         <div className="relative w-full px-4 py-6">
           {/* Header */}
           <div className="flex items-center justify-between mb-6 gap-1.5">
@@ -657,7 +657,7 @@ export default function HeroSection() {
       {/* ===================== DESKTOP VERSION ===================== */}
       <section
         ref={rootRef}
-        className="hidden md:block relative mt-8 w-full overflow-hidden"
+        className="hero-section hidden md:block relative mt-8 w-full overflow-hidden"
         style={{
           height: "100dvh",
           backgroundColor: CREAM,
@@ -818,7 +818,7 @@ export default function HeroSection() {
 
             {/* ---------- Foreground "Real" (per-letter) ---------- */}
             <span
-              className="pointer-events-none absolute left-[12%] top-[19%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em] text-white"
+              className="pointer-events-none absolute left-[12%] top-[19%] z-40 font-black leading-[0.9] tracking-[-0.02em] text-white"
               style={{ fontSize: "13.5cqmin" }}
             >
               <Letters text="Real" base={0.35} />
@@ -876,7 +876,7 @@ export default function HeroSection() {
                of the cluster on the right. Shares "Real"'s top and font size so
                the two read as one headline line; both watermarks likewise. ---------- */}
             <span
-              className="hero-better pointer-events-none absolute right-[4%] top-[19%] z-40 font-extrabold leading-[0.9] tracking-[-0.02em]"
+              className="hero-better pointer-events-none absolute right-[4%] top-[19%] z-40 font-black leading-[0.9] tracking-[-0.02em]"
               style={{ fontSize: "13.5cqmin", textShadow: "0 10px 34px rgba(0,0,0,0.4)" }}
             >
               <Letters text="Good." base={0.55} />

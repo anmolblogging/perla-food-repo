@@ -24,8 +24,8 @@ export default function QualityAssurance() {
             <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#F9B418] block mb-3 uppercase ">
               QUALITY ASSURANCE · ضمان الجودة
             </span>
-            <h2 className="font-serif text-3xl md:text-4xl lg:text-5xl font-normal text-white tracking-tight leading-[1.1] max-w-2xl">
-              Certified Zabiha. Verified Quality.
+            <h2 className=" text-3xl md:text-5xl font-normal text-white tracking-tight leading-[1.1] mb-6 max-w-2xl">
+              Certified Zabiha. <span className="font-bold text-[#F9B418]">Verified Quality.</span>
             </h2>
           </div>
 

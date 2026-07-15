@@ -45,8 +45,8 @@ export default function Heritage() {
             <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#00538B] block mb-3 uppercase">
               OUR HERITAGE · قصتنا
             </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6">
-              From raw cuts to frozen craft.
+            <h2 className=" text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6">
+              From raw cuts to <span className="font-bold text-[#F9B418]">frozen craft.</span>
             </h2>
             <p className="text-sm md:text-base text-[#0C3057]/80 leading-relaxed max-w-xl">
               A look inside our continuous processing line—three essential stages that define the standard of every product in your freezer.

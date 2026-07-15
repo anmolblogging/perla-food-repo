@@ -53,8 +53,8 @@ export default function Innovation() {
             <span className="text-[10px] md:text-xs font-bold tracking-[0.25em] text-[#00538B] block mb-[18px] uppercase">
               INNOVATION · الابتكار
             </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.14] mb-6">
-              Restaurant recipes,<br />engineered for the freezer.
+            <h2 className=" text-3xl md:text-5xl font-normal text-[#0C3057] tracking-tight leading-[1.1] mb-6">
+              Restaurant recipes, engineered for <span className="font-bold text-[#F9B418]">the freezer.</span>
             </h2>
             <p className="text-sm md:text-base text-[#0C3057]/85 leading-[1.65] mb-7">
               Our development kitchen tests every flavor the way a chef would—then our line engineers rebuild it so it survives freezing, shipping, and reheating without losing what made it good in the first place.
